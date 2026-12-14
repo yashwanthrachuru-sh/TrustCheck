@@ -1,0 +1,126 @@
+Pitch: TrustCheck — A Cyberchondria-Aware, Trust-Calibrated Health Symptom Assistant
+
+Opening — the story (Mo va on)
+
+"My mom checks health symptoms with an AI voice assistant regularly. Some mes it
+genuinely helps her. But some mes she takes what it says at face value and spirals into real
+panic over something minor. I do the opposite — I take AI health answers with a grain of salt,
+some mes probably too much. That contrast isn't just a family quirk — it's a documented
+psychological phenomenon called cyberchondria*: anxiety that comes from AI/online health
+searching, which — cri cally — gets worse the more the person trusts the AI's diagnos c
+ability, not the more accurate the AI actually is. Recent 2025–2026 research puts 20–30% of
+adults showing cyberchondria symptoms, and interes ngly, it hits more educated people
+harder, not less. This isn't a fringe problem — it's a growing one, and it's happening in
+millions of living rooms, including mine."*
+
+The gap — what exists, and what's missing
+
+      Commercial AI symptom checkers exist, but a 2021 Oxford study (750 par cipants)
+       found they almost all explain themselves the wrong way — giving mechanical "how"
+       explana ons when people actually trust and understand "why" explana ons be er.
+       That same study's own conclusion calls for explana ons personalized to each user —
+       and that call has not been meaningfully answered since.
+
+      A recent cyberchondria-support prototype does exist, but it's a separate CBT-style
+       self-help app for managing compulsive checking a er the fact — not something built
+       into the symptom-checker conversa on itself, adjus ng how it talks to you in the
+       moment.
+
+      Broader explainable-AI research conﬁrms sta c, one-size-ﬁts-all explana ons don't
+       reliably ﬁx trust — people s ll end up over-trus ng wrong answers or under-trus ng
+       right ones. Personaliza on to the person, not just the case, is the missing piece.
+
+Nobody has built a symptom checker that reads who's asking and adapts its explana on
+and reassurance style to that person, then measures whether that improves real decision
+quality — not just "trust went up."
+
+How we improve on it — mapped onto your guide's own framework
+
+Using the exact Construct → Observa on → Model → Interpreta on → Ac on layers from
+his proposal:
+
+Construct — the psychological thing we're trying to measure and act on: the user's
+trust/anxiety disposi on toward AI health informa on (cyberchondria-proneness vs. healthy
+skep cism vs. dismissiveness).
+Observa on — the signals we read to infer that disposi on, in real me, from the
+conversa on itself:
+
+      Age — aﬀects numeracy and preferred explana on depth
+
+      Gender — used cau ously, only as one weak signal among many (documented
+       diﬀerences in health-informa on-seeking behavior exist, but this is never used
+       determinis cally or to stereotype)
+
+      Emo onal/mental state — sen ment and escala on pa erns in the user's own
+       words across turns
+
+      Typing/response speed — a known behavioral proxy for cogni ve load and
+       delibera on vs. impulsive escala on
+
+      Wording pa erns — catastrophizing language, hedge words, repeated re-asking of
+       the same worry
+
+      Self-reported health status — via a short consent-based pre-check, never inferred
+       without permission (this mirrors your guide's own privacy/consent sec on almost
+       word for word — explicit, granular, revocable consent per data type)
+
+Model — a lightweight proﬁle-inference layer (rule-based + prompt-condi oned, not a
+heavy trained model — deliberately, to stay so ware-only and a ainable) that classiﬁes the
+user along an over-trust ↔ under-trust spectrum, reﬁned turn by turn.
+
+Interpreta on — the explana on layer itself: why-style reasoning (not just a conﬁdence
+number), explicit uncertainty display, and a deliberate refusal to list scary unranked
+diﬀeren als — directly addressing the "automa on bias" risk his own risk table names, using
+the same mi ga on his table recommends: uncertainty display, explana ons, deferral,
+human-factor tes ng.
+
+Ac on — the adap ve response: calibrated reassurance for the anxious proﬁle, deeper
+transparent reasoning for the skep cal proﬁle, and a clear, consistent escala on path to a
+real clinician when a scenario is genuinely concerning — regardless of proﬁle, safety always
+wins.
+
+Evalua on design
+
+      Simulated symptom scenarios (self-wri en, grounded in public clinical triage logic)
+       spanning clearly benign to genuinely concerning — so we can score failure in both
+       direc ons: unnecessary panic on benign cases, dangerous dismissal on serious ones.
+
+      Validated instruments for the trust/anxiety proﬁle: Cyberchondria Severity Scale
+       (short form) and/or Short Health Anxiety Inventory — established, citable, not
+       invented.
+      Compare sta c baseline chatbot vs. our adap ve version across: appropriate-reliance
+       accuracy, self-reported anxiety change, comprehension, and behavioral proxies
+       (response ming, escala on language).
+
+Why this is capstone-grade and doable
+
+      Contribu on: closes a gap an actual peer-reviewed paper names as unresolved
+       future work — not a guess at novelty.
+
+      No hardware, no real pa ents, no heavy physiological datasets (unlike Studies 1–3
+       in your guide's own proposal, which need EEG/wearables) — this module is
+       deliberately the lightest, fastest one to execute, while s ll being the study he
+       explicitly designed (Study 4).
+
+      Timeline:
+
+           o   Review 1 (Aug 22–26): lit review anchored on the sources above, scenario
+               bank dra ed, scales chosen, architecture designed, single-condi on
+               prototype working.
+
+           o   Review 2 (Oct 3–7): both condi ons built, pilot data (~20–30 par cipants)
+               with real graphs/tables.
+
+           o   Final Review (Nov 21–29): full study (~40–60 par cipants), stats, writeup.
+
+      Ethics: low-risk by design — simulated scenarios only, consent-based proﬁling, clear
+       non-diagnos c disclaimers, aligns directly with the safety/privacy language already
+       wri en into your guide's own document.
+
+
+
+Closing line for the room: "This isn't just a health chatbot — it's the speciﬁc 'Study 4' our
+guide already designed, applied to a real problem I've watched happen in my own house,
+with a literature-documented gap as the target and a plan that ﬁts inside our actual
+deadline."
+

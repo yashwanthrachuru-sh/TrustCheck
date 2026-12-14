@@ -1,4 +1,9 @@
-# TrustCheck-AI — Project Overview
+# TrustCheck — Project Overview
+
+> The official title is **TRUSTCHECK: A Cyberchondria-Aware, Trust-Calibrated
+> Health Symptom Assistant**. The exact requirements are in
+> [`requirements-extracted.md`](requirements-extracted.md), and the system plan
+> is in [`architecture.md`](architecture.md). This page is the short summary.
 
 ## 1. One-sentence description
 
