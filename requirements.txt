@@ -1,26 +1,26 @@
-# TrustCheck-AI requirements
-# Install with:  python -m pip install -r requirements.txt
+# TrustCheck Python requirements
 #
-# Only packages we actually need right now are active.
-# We add each new package in the week we start using it.
+# Install with:
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt      (Linux / macOS)
+#   .venv\Scripts\pip install -r requirements.txt  (Windows)
+#
+# Versions are pinned to what this project was tested with. A newer patch
+# version is normally safe; a newer major version may change behaviour.
 
-# ---- Week 1: Python fundamentals ----
-# No third-party packages needed. We use only the Python standard library.
+# --- Web framework and server ---
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+python-multipart==0.0.34
 
-# ---- Planned (do not install yet) ----
-# Week 2: data handling
-# numpy
-# pandas
-# matplotlib
-#
-# Week 3-4: machine learning and NLP
-# scikit-learn
-# nltk
-#
-# Week 5: backend and database
-# fastapi
-# uvicorn
-# SQLite is built into Python, so it needs no package.
-#
-# Week 7: testing
-# pytest
+# --- Database (SQLite is part of Python; SQLAlchemy is the layer) ---
+SQLAlchemy==2.1.10
+
+# --- Data and machine learning ---
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+
+# --- Testing ---
+pytest==9.2.0
+httpx==0.29.0

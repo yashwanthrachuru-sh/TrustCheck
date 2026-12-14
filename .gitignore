@@ -17,6 +17,11 @@ ENV/
 models/*.pkl
 models/*.joblib
 
+# Frontend
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
 # Secrets - never commit these
 .env
 .env.*

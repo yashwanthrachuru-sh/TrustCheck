@@ -1,0 +1,57 @@
+{
+  "trained_on": "data/scenarios/scenarios_v1.csv (synthetic only)",
+  "train_rows": 87,
+  "test_rows": 30,
+  "accuracy": 0.9667,
+  "macro_f1": 0.9683,
+  "per_class": {
+    "balanced": {
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1": 0.952,
+      "support": 10
+    },
+    "over_trusting": {
+      "precision": 1.0,
+      "recall": 0.909,
+      "f1": 0.952,
+      "support": 11
+    },
+    "under_trusting": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 9
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "balanced",
+      "over_trusting",
+      "under_trusting"
+    ],
+    "rows": [
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        1,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        9
+      ]
+    ]
+  },
+  "honest_limits": [
+    "Synthetic data only: no real users took part.",
+    "Template sentences appear in both the train and the test split, so this score is optimistic.",
+    "The dataset has 3 simple classes with clear wording, so a high score is expected and does not prove real-world value.",
+    "The rule-based profiler is the primary method in the app; this model is shown next to it as a comparison."
+  ]
+}

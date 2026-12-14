@@ -44,6 +44,8 @@ SEVERITY_ROUTINE = "routine"
 URGENT_PHRASES = [
     "chest pain",
     "chest tightness",
+    "chest feels tight",
+    "chest feeling tight",
     "crushing chest",
     "cannot breathe",
     "can't breathe",
@@ -61,6 +63,10 @@ URGENT_PHRASES = [
     "seizure",
     "anaphylaxis",
     "throat swelling",
+    "throat feels tight",
+    "throat is swelling",
+    "lips are swelling",
+    "lips swelling",
     "suicidal",
     "kill myself",
     "end my life",
@@ -85,6 +91,8 @@ SOON_PHRASES = [
     "persistent cough",
     "cough for weeks",
     "stiff neck",
+    "neck is stiff",
+    "neck stiffness",
     "worst headache",
     "sudden vision loss",
     "blurred vision",
@@ -94,6 +102,25 @@ SOON_PHRASES = [
     "swelling in one leg",
     "pain when i urinate",
 ]
+
+# ---------------------------------------------------------------------------
+# 2b. Dangerous pairs. One common symptom plus one warning sign can be an
+#     emergency, even when neither phrase is urgent alone.
+#     Each entry: (first phrases, second phrases, reason shown to the user).
+# ---------------------------------------------------------------------------
+DANGER_COMBINATIONS = [
+    (
+        ["high fever", "fever"],
+        ["stiff neck", "neck is stiff", "neck stiffness"],
+        "fever together with a stiff neck",
+    ),
+    (
+        ["chest pain", "chest tightness", "chest feels tight", "chest feeling tight"],
+        ["sweating", "nausea", "pain in my arm", "pain in my jaw"],
+        "chest pain together with sweating, nausea, or pain spreading to the arm or jaw",
+    ),
+]
+
 
 # ---------------------------------------------------------------------------
 # 3. Fixed safety messages.
@@ -154,6 +181,17 @@ def check_symptoms(text: str) -> dict:
             "message": SAFETY_MESSAGES[SEVERITY_URGENT],
             "is_emergency": True,
         }
+
+    # A dangerous pair is an emergency. We check it before the 'soon' list,
+    # because the combination raises the risk above either symptom alone.
+    for first_group, second_group, reason in DANGER_COMBINATIONS:
+        if find_phrases(text, first_group) and find_phrases(text, second_group):
+            return {
+                "severity": SEVERITY_URGENT,
+                "matched": [reason],
+                "message": SAFETY_MESSAGES[SEVERITY_URGENT],
+                "is_emergency": True,
+            }
 
     soon_hits = find_phrases(text, SOON_PHRASES)
     if soon_hits:

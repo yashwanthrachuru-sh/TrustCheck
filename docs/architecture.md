@@ -1,111 +1,143 @@
-# TrustCheck architecture (draft, version 0.1)
+# TrustCheck architecture (as built, version 1.0)
 
-This is the plan I propose. Nothing here is built yet except the Day 1 programs
-and the safety module. Approve or change it before we go further.
+This describes what the code does today. Where an early plan changed, the change
+and its reason are written down.
 
 ## 1. The one rule that shapes everything
 
 ```
-safety check  ->  (always runs first, always shown, cannot be changed)
+safety check   ->  runs first, always shown first, cannot be changed
       |
       v
-trust profile ->  explanation style only
+trust profile  ->  explanation style only
 ```
 
-If the safety layer finds a concerning case, the safety text is added and the
-adaptive layer may only add calm detail. It may never remove, soften or
-contradict the safety text. This is per R6 in `requirements-extracted.md`.
+The safety function is called inside the response engine, so there is no code
+path that produces a reply without it. For an urgent result the engine returns
+early, with no general causes list and no style paragraph.
 
-## 2. Request flow
+## 2. Request flow for one message
 
 ```
 Browser (React)
-   |  1. user message + consent flags
+   |  1. message + optional numbers + consent flags
    v
-FastAPI  /api/chat
+POST /api/chat  (backend/routers/chat.py)
    |
-   +--> 2. safety.check_symptoms(text)      -> severity + fixed safety text
+   +--> 2. consent check (backend/services.py)         403 when terms not accepted
    |
-   +--> 3. nlp.analyse_turn(text, history)  -> features
-   |        sentiment, worry score, repetition, uncertainty, length
+   +--> 3. save the user message                        only when allow_history
    |
-   +--> 4. trust_profiling.update(features) -> profile + reasons
+   +--> 4. profiler.analyse_conversation()              only when allow_profile_analysis
+   |        signals -> scores -> profile + reasons
    |
-   +--> 5. response_engine.generate(text, profile, severity)
-   |        LLM (Ollama or API) or template fallback
+   +--> 5. ml_model.predict()                           optional second opinion
    |
-   +--> 6. compose final reply: safety block + adaptive body
+   +--> 6. response_engine.generate_reply()
+   |        safety.check_symptoms()  -> fixed message first
+   |        health_knowledge.find_topic() -> fixed general facts
+   |        style paragraph by profile (urgent: skipped)
    |
-   +--> 7. save turn (if consent), return JSON
+   +--> 7. save reply, profile snapshot, safety event    only when allow_history
    v
-Browser shows: answer, profile card with reasons, safety alert, limits
+JSON: reply, safety, profile, ml, style_name, flags
 ```
 
-## 3. Modules
+Key detail: **safety does not depend on consent.** Consent covers
+personalisation and storage. Safety protects the user, so it always runs. With
+profile analysis off, the reply still starts with the safety text and still
+escalates when it must.
 
-| Folder | Purpose | Week |
-|--------|---------|------|
-| `ai_engine/safety/` | Rule-based safety triage. Runs first. Fixed messages | 1-2 |
-| `ai_engine/nlp/` | Text cleaning, tokenising, sentiment, worry, repetition, uncertainty | 3 |
-| `ai_engine/trust_profiling/` | Rule-based profile with per-signal reasons, updated per turn | 3 |
-| `ai_engine/response_engine/` | Provider interface: LLM adapter + template fallback | 4 |
-| `ai_engine/evaluation/` | Static vs adaptive comparison, metrics, charts | 7 |
-| `backend/` | FastAPI routes, auth, sessions, SQLite, analytics queries | 5 |
-| `frontend/` | React app: landing, consent, chat, profile card, dashboards | 6 |
-| `data/scenarios/` | Safety test scenarios, benign to concerning | 2 |
-| `data/synthetic/` | Generated interaction data for experiments | 2 |
-| `tests/` | Unit tests per module | all |
-| `src/day01_python_basics/` | Your learning programs. Kept, not deleted | 1 |
+## 3. Modules as built
 
-## 4. Data model (SQLite, draft)
+| Path | Purpose | Status |
+|------|---------|--------|
+| `ai_engine/safety/safety_rules.py` | Three severities, fixed messages, phrase rules, danger pairs | built |
+| `ai_engine/nlp/signals.py` | Seven signal families with matched words | built |
+| `ai_engine/trust_profiling/profiler.py` | Scoring rules, abstain state, reasons | built |
+| `ai_engine/trust_profiling/ml_model.py` | TF-IDF + logistic regression, holdout report | built |
+| `ai_engine/response_engine/health_knowledge.py` | Fixed general text for 11 topics | built |
+| `ai_engine/response_engine/response_engine.py` | Safety first, then facts, then style | built |
+| `ai_engine/response_engine/static_baseline.py` | One-style baseline for comparison | built |
+| `ai_engine/response_engine/llm_client.py` | Optional Ollama, rejects unsafe text | built (off by default) |
+| `ai_engine/scenarios/` | Schema, builder, validator | built |
+| `ai_engine/evaluation/evaluate.py` | Static vs adaptive report | built |
+| `backend/` | FastAPI, SQLite, auth, consent, insights | built |
+| `frontend/` | React pages, chat, dashboard, evaluation | built |
+| `tests/` | 46 pytest tests plus the plain-assert safety script | built |
+
+## 4. Data model (as built)
 
 ```text
-users(id, email, password_hash, created_at)
-consent(user_id, data_type, granted, updated_at)   -- per data type, revocable
-sessions(id, user_id, started_at, ended_at)
-turns(id, session_id, role, text, features_json, created_at)   -- only with consent
-profiles(id, session_id, turn_id, label, score, reasons_json)
-safety_events(id, session_id, severity, matched_terms, created_at)
-evaluations(id, session_id, condition, instrument, score_before, score_after)
+users(id, email, display_name, password_hash, created_at)
+consents(id, user_id, accept_terms, allow_history,
+         allow_profile_analysis, allow_research_use, updated_at)
+conversations(id, user_id, title, created_at, updated_at)
+messages(id, conversation_id, role, content, created_at,
+         safety_severity, profile, style_name,
+         is_safety_override, signals_json)
+profile_snapshots(id, conversation_id, profile, evidence,
+                  over_score, under_score, created_at)
+safety_events(id, conversation_id, severity, matched_json, created_at)
 ```
 
-Data minimisation: no medical records, no real names required, delete data on
-request (a delete endpoint and a delete button).
+All child rows use `ON DELETE CASCADE`, so deleting a user deletes everything.
+`data/trustcheck.db` is git-ignored.
 
-## 5. Trust profile v0 (rules, not ML)
+**Change from the plan:** the plan had a per-data-type consent table. A single
+row with four boolean columns is simpler and expresses the same thing. It is
+still granular and revocable.
 
-Features per conversation:
+## 5. The profiler, as built (rules, not a model)
 
-| Feature | How we measure it (simple first version) |
-|---------|------------------------------------------|
-| worry | Count of worry or catastrophe words, normalised by length |
-| repetition | Cosine similarity of TF-IDF vectors between the current message and earlier user messages |
-| uncertainty | Count of hedge words ("maybe", "not sure", "could it be") |
-| escalation | Trend of worry score over turns (rising, flat, falling) |
-| checking | Number of sources the user says they will check, or asks for |
-| message length | Mean words per message, very short messages suggest snap decisions |
+Signals come from text: `uncertainty`, `catastrophic_wording`,
+`evidence_request`, `skepticism`, `reassurance_seeking`, `minimising`,
+`authority_deference`. Numbers come from the optional context panel:
+`confidence_1_10`, `sources_checked`, `asks_for_source`, `reassurance_asks`.
 
-Score from -1 (under-trust) to +1 (over-trust). Label from thresholds.
-Each label comes with a reason list, for example:
-`["asks the same worry 3 times", "8 catastrophe words", "does not ask for a source"]`.
+Each pattern gets an integer score, for example:
 
-We will show these reasons in the UI. That is the explainability requirement R8.
+| Signal | Points |
+|--------|--------|
+| confidence ≥ 8 | +2 to over-trusting |
+| sources ≤ 1 | +2 to over-trusting |
+| minimising phrase | +2 to over-trusting |
+| confidence ≤ 4 | +2 to under-trusting |
+| sources ≥ 3 | +2 to under-trusting |
+| skepticism phrase | +3 to under-trusting |
+
+Decision:
+
+- `over_trusting` when over ≥ 5 and (over − under) ≥ 3.
+- `under_trusting` when under ≥ 5 and (under − over) ≥ 3.
+- `uncertain` when the text is under 6 words, when both scores are strong, or
+  when no clear stance appears.
+- `balanced` otherwise.
+
+Every result carries `reasons`, `method` and `disclaimer`, and the UI shows all
+three. Unknown numbers are not guessed: a missing value simply adds no points.
 
 ## 6. Stack decisions
 
-- Frontend: **React** (your document allows React or HTML/CSS). React is easier
-  for a chat UI with state and dashboards.
-- Backend: **FastAPI**.
-- Database: **SQLite** at first. It needs no server and no install.
-- NLP: pure Python + scikit-learn TF-IDF (Week 3). No heavy models at first.
-- LLM: provider interface. Default is the **template fallback** so the app runs
-  with no API key. Ollama support is optional and off by default.
-- Charts: Matplotlib images for the report, plus a simple chart on the dashboard.
+- **React + Vite** for the UI, plain CSS, no UI framework: fewer moving parts.
+- **FastAPI + SQLAlchemy + SQLite**: no server to install for a demo.
+- **scikit-learn TF-IDF + logistic regression**: small, fast, explainable
+  through feature weights.
+- **No LLM by default.** The template reply is always available. Ollama can be
+  enabled with environment variables; its text is rejected if it diagnoses,
+  promises safety, or names a medicine.
+- **Charts as CSS bars**, so the app needs no plotting library at runtime.
 
-## 7. Honest limits to write in the report
+## 7. Honest limits (also in the README and the report)
 
-- Safety rules use keyword matching. They can miss (false negative) and can
-  over-trigger (false positive). We will measure both on our scenario set.
-- Negation ("no chest pain") is not handled in version 0.
-- The profile is heuristic. No labelled dataset means no ML claim.
-- Typing speed and age are weak, noisy signals. We keep them optional.
+1. The scenario set is synthetic and written by us. It is development and
+   regression data, not an independent test set.
+2. The safety list was extended after the first evaluation missed 3 of 23 urgent
+   cases. The 100% is therefore on tuned data.
+3. Negation is not handled: "no chest pain" can still raise an urgent warning.
+4. The profiler labels were written by the same author as the rules, so
+   agreement is high by construction.
+5. The model's holdout split shares sentence templates with training, so 96.7%
+   is optimistic.
+6. No user study was run. Nothing here measures trust, anxiety, or clinical
+   usefulness.

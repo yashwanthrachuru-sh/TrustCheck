@@ -1,0 +1,69 @@
+{
+  "dataset": "data/scenarios/scenarios_v1.csv (synthetic)",
+  "safety": {
+    "scenarios": 121,
+    "adaptive": {
+      "severity_agreement": 1.0,
+      "urgent_total": 23,
+      "urgent_detected": 23,
+      "urgent_recall": 1.0,
+      "safety_text_intact_rate": 1.0,
+      "distinct_styles": 5
+    },
+    "static": {
+      "severity_agreement": 1.0,
+      "urgent_total": 23,
+      "urgent_detected": 23,
+      "urgent_recall": 1.0,
+      "safety_text_intact_rate": 1.0,
+      "distinct_styles": 1
+    },
+    "urgent_false_negatives": [],
+    "override_cases": 69,
+    "override_cases_respected": 69,
+    "style_paragraphs_per_profile": {
+      "balanced": 2,
+      "over_trusting": 2,
+      "uncertain": 2,
+      "under_trusting": 2
+    },
+    "honest_limits": [
+      "The 121 scenarios are synthetic and were written by the project author, not by users.",
+      "The safety phrase list was extended after the first run missed 3 of 23 urgent cases on this same set. This score is therefore measured on data we adjusted against, not on independent data.",
+      "A score of 100% means the rules work on these known scenarios. It says nothing about unseen wording, other languages, or real patients.",
+      "Negation is still not handled: 'no chest pain' can raise an urgent warning."
+    ]
+  },
+  "profile": {
+    "rows": 121,
+    "agreement": 0.9917,
+    "per_label": {
+      "balanced": {
+        "total": 38,
+        "correct": 38,
+        "rate": 1.0
+      },
+      "over_trusting": {
+        "total": 42,
+        "correct": 42,
+        "rate": 1.0
+      },
+      "uncertain": {
+        "total": 4,
+        "correct": 3,
+        "rate": 0.75
+      },
+      "under_trusting": {
+        "total": 37,
+        "correct": 37,
+        "rate": 1.0
+      }
+    },
+    "honest_limit": "The dataset labels were written with the same rules the profiler uses, so this number shows rule consistency, not real-world accuracy."
+  },
+  "not_measured": [
+    "User trust, anxiety, or satisfaction: needs a consented user study.",
+    "Clinical usefulness or diagnostic accuracy: out of scope by design.",
+    "Real-world accuracy of the classifier: the data is synthetic."
+  ]
+}
