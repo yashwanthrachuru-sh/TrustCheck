@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from backend.config import SESSION_DAYS
+from backend.config import COOKIE_SECURE, SESSION_DAYS
 from backend.database import get_db
 from backend.deps import COOKIE_NAME, get_current_user
 from backend.models import Consent, User
@@ -25,6 +25,7 @@ def _set_session_cookie(response: Response, token: str) -> None:
         value=token,
         httponly=True,
         samesite="lax",
+        secure=COOKIE_SECURE,
         max_age=SESSION_DAYS * 24 * 60 * 60,
         path="/",
     )

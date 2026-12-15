@@ -2,7 +2,7 @@
 
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
@@ -39,11 +39,18 @@ def _to_message_out(message) -> MessageOut:
 
 
 @router.get("", response_model=list[ConversationSummary])
-def list_conversations(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_conversations(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+):
     rows = (
         db.query(Conversation)
         .filter(Conversation.user_id == user.id)
         .order_by(Conversation.updated_at.desc())
+        .offset(offset)
+        .limit(limit)
         .all()
     )
     return [
