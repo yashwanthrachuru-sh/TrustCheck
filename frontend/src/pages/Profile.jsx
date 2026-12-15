@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PROFILE_LABELS, api } from "../api.js";
+import { SkeletonPage } from "../components/Skeleton.jsx";
 import {
   ActivityIcon,
   AlertIcon,
@@ -97,12 +98,7 @@ export default function Profile() {
     );
   }
   if (loading) {
-    return (
-      <div className="page-loading" role="status">
-        <span className="spinner" aria-hidden="true" />
-        Loading your trust profile…
-      </div>
-    );
+    return <SkeletonPage cards={3} label="Loading your trust profile…" />;
   }
 
   const analysisOff = consent && !consent.allow_profile_analysis;
@@ -114,8 +110,9 @@ export default function Profile() {
           <span className="eyebrow">Interaction profile</span>
           <h1>Trust profile dashboard</h1>
           <p className="muted">
-            How your latest conversation reads, the signals behind it, and how much evidence there
-            is. This is a behaviour label, not a psychological or medical diagnosis.
+            A tentative communication preference estimate from your latest conversation, the
+            signals behind it, and how much evidence there is. It is not a diagnosis and not a
+            fixed personality label.
           </p>
         </div>
         <div className="page-actions">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
+import { SkeletonPage } from "../components/Skeleton.jsx";
+import { useToast } from "../components/Toast.jsx";
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -25,6 +27,7 @@ export default function History() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const toast = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -49,8 +52,10 @@ export default function History() {
     try {
       await api(`/api/conversations/${id}`, { method: "DELETE" });
       setConversations((current) => current.filter((row) => row.id !== id));
+      toast?.push("Conversation deleted.", "success");
     } catch (problem) {
       setError(problem.message);
+      toast?.push(problem.message, "error");
     } finally {
       setDeletingId(null);
     }
@@ -87,10 +92,7 @@ export default function History() {
       )}
 
       {loading ? (
-        <div className="page-loading" role="status">
-          <span className="spinner" aria-hidden="true" />
-          Loading conversations…
-        </div>
+        <SkeletonPage cards={2} label="Loading conversations…" />
       ) : conversations.length === 0 ? (
         <div className="card empty-state">
           <span className="empty-icon">

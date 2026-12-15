@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../App.jsx";
+import { SkeletonPage } from "../components/Skeleton.jsx";
+import { useToast } from "../components/Toast.jsx";
 import {
   AlertIcon,
   CheckIcon,
@@ -61,6 +63,7 @@ export default function Consent() {
   const { setUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
   const [consent, setConsent] = useState(null);
   const [conversations, setConversations] = useState([]);
   const [message, setMessage] = useState("");
@@ -108,8 +111,10 @@ export default function Consent() {
       });
       setConsent(updated);
       setMessage("Your privacy settings were saved.");
+      toast?.push("Privacy settings saved.", "success");
     } catch (problem) {
       setError(problem.message);
+      toast?.push(problem.message, "error");
     } finally {
       setBusy(false);
     }
@@ -124,6 +129,7 @@ export default function Consent() {
       await api(`/api/conversations/${id}`, { method: "DELETE" });
       setConversations((current) => current.filter((row) => row.id !== id));
       setMessage("Conversation deleted.");
+      toast?.push("Conversation deleted.", "success");
     } catch (problem) {
       setError(problem.message);
     } finally {
@@ -171,12 +177,7 @@ export default function Consent() {
     );
   }
   if (!consent) {
-    return (
-      <div className="page-loading" role="status">
-        <span className="spinner" aria-hidden="true" />
-        Loading your privacy settings…
-      </div>
-    );
+    return <SkeletonPage cards={3} label="Loading your privacy settings…" />;
   }
 
   return (

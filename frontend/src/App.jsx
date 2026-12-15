@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api } from "./api.js";
 import Layout from "./components/Layout.jsx";
+import { ToastProvider } from "./components/Toast.jsx";
 import About from "./pages/About.jsx";
 import Auth from "./pages/Auth.jsx";
 import Chat from "./pages/Chat.jsx";
@@ -63,7 +64,8 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ user, setUser, loading, refreshUser, signOut }}>
-      <Layout>
+      <ToastProvider>
+        <Layout>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/signin" element={<Auth mode="signin" />} />
@@ -127,7 +129,8 @@ export default function App() {
           />
           <Route path="*" element={<Landing />} />
         </Routes>
-      </Layout>
+        </Layout>
+      </ToastProvider>
     </AuthContext.Provider>
   );
 }

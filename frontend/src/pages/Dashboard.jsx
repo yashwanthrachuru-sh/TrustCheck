@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PROFILE_LABELS, SEVERITY_LABELS, api } from "../api.js";
 import { useAuth } from "../App.jsx";
+import { SkeletonPage } from "../components/Skeleton.jsx";
 import {
   ActivityIcon,
   AlertIcon,
@@ -55,12 +56,7 @@ export default function Dashboard() {
     );
   }
   if (!data) {
-    return (
-      <div className="page-loading" role="status">
-        <span className="spinner" aria-hidden="true" />
-        Loading your insights…
-      </div>
-    );
+    return <SkeletonPage cards={3} label="Loading your insights…" />;
   }
 
   const totalProfiles = Object.values(data.profile_counts).reduce((sum, value) => sum + value, 0);

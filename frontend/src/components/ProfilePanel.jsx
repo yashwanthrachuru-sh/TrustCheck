@@ -18,7 +18,7 @@ export default function ProfilePanel({ profile, ml }) {
           <span className="card-icon">
             <ActivityIcon size={18} />
           </span>
-          <h2>Interaction profile</h2>
+          <h2>Tentative communication profile</h2>
         </div>
 
         {!profile ? (
@@ -35,6 +35,13 @@ export default function ProfilePanel({ profile, ml }) {
               <span>{label}</span>
               <span className="evidence">{profile.evidence} evidence</span>
             </div>
+            {typeof profile.confidence === "number" && (
+              <p className="fine-print profile-confidence">
+                Rule confidence: {Math.round(profile.confidence * 100)}%
+                {profile.trajectory === "changing" ? " · pattern is changing between turns" : ""}
+                {" "}· a tentative preference estimate, not a fixed label.
+              </p>
+            )}
 
             {uncertain && (
               <div className="alert alert-info compact">

@@ -19,14 +19,15 @@ FastAPI from `frontend/dist`.
   heading tracking, readable body text at 0.85–1rem.
 - **Layout:** consistent card radius (16px), subtle borders and shadows, one
   spacing scale, sticky top bar, responsive grids.
-- **Feedback:** loading spinners, empty states, error alerts with retry where
-  useful, success alerts.
+- **Feedback:** skeleton loading cards (`components/Skeleton.jsx`), empty
+  states, error alerts with retry where useful, success alerts, and non-blocking
+  toast notifications (`components/Toast.jsx`) for save/delete actions.
 - **Accessibility:** skip link, `:focus-visible` outlines, labels on inputs,
   `aria-label` on icon buttons, `aria-expanded` on the mobile menu and context
   panel, `role="alert"` on errors and urgent safety banners, 44px+ touch targets
   on mobile, horizontal scroll for wide tables.
-- **Motion:** short colour/border transitions only; typing dots are the only
-  looping animation.
+- **Motion:** short colour/border transitions only; typing dots and skeleton
+  shimmer loop; `prefers-reduced-motion` turns them off.
 
 ## 2. Pages
 
@@ -65,10 +66,12 @@ The most detailed page:
 
 ### Trust profile dashboard (`/profile`)
 Shows the latest conversation estimate: profile pill, evidence level, rule
-scores, contributing signals, reasons, uncertainty explanation and the
-disclaimer that this is a behaviour label, not a diagnosis. Also shows recent
-profile snapshots from real backend data. When profile analysis is off or there
-is no estimate, it shows an honest empty state instead of placeholder numbers.
+confidence, trajectory flag (single turn / stable / changing), rule scores,
+contributing signals, reasons, uncertainty explanation and the tentative
+communication-preference disclaimer (not a diagnosis or fixed personality
+label). Also shows recent profile snapshots from real backend data. When profile
+analysis is off or there is no estimate, it shows an honest empty state instead
+of placeholder numbers.
 
 ### Dashboard (`/dashboard`)
 Welcome header with the user's name, four stat cards from `/api/insights`,
@@ -79,8 +82,12 @@ history table.
 ### Evaluation (`/evaluation`)
 All numbers come from `GET /api/evaluation`, which reads the report files:
 
-- held-out set summary cards, category table, false negatives and false
+- validation set summary cards, category table, false negatives and false
   positives, and the explicit note that run 2 followed fixes to run 1 gaps;
+- final held-out set summary (22 fresh cases, 22/22 acceptable range, 13/13
+  urgent) with its small, same-author limit;
+- adaptive vs static system evaluation card (consistency, stability,
+  explainability, uncertainty, safety text preservation, styles 5 vs 1);
 - adaptive vs static baseline comparison table;
 - safety intervention statistics (override cases, urgent detection, fixed text
   intact, style paragraphs per profile);
@@ -111,7 +118,8 @@ FastAPI server and checked the real responses:
 
 1. Register with empty fields -> three validation messages shown; password
    toggle changes the field to text; valid registration lands on `/privacy`
-   with a success banner.
+   with a success banner. Sign out and sign in: wrong password shows an error,
+   correct password opens `/chat`.
 2. Accept terms and save settings -> success message.
 3. Open `/chat` -> empty state; send a routine message -> assistant reply starts
    with the fixed safety note, tag "General information", URL becomes
@@ -121,7 +129,8 @@ FastAPI server and checked the real responses:
    fixed SAFETY ALERT.
 5. New conversation -> returns to `/chat` empty state.
 6. Dashboard, profile, history, evaluation and about pages all rendered with
-   real data (e.g. evaluation showed 38/38 held-out in range).
+   real data (e.g. evaluation showed 38/38 validation in range and 22/22 final
+   held-out).
 7. Mobile viewport (390x844) for landing and chat: no horizontal overflow;
    mobile menu opens; empty chat heading is visible.
 8. No JavaScript page errors. The only console message was the expected 401

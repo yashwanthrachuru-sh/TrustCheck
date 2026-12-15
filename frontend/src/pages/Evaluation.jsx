@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { PROFILE_LABELS, api } from "../api.js";
+import { SkeletonPage } from "../components/Skeleton.jsx";
 import {
+  ActivityIcon,
   AlertIcon,
   ChartIcon,
   CheckIcon,
@@ -40,18 +42,15 @@ export default function Evaluation() {
     );
   }
   if (!data) {
-    return (
-      <div className="page-loading" role="status">
-        <span className="spinner" aria-hidden="true" />
-        Loading evaluation results…
-      </div>
-    );
+    return <SkeletonPage cards={4} label="Loading evaluation results…" />;
   }
 
   const safety = data.safety?.safety;
   const profile = data.safety?.profile;
   const model = data.model;
   const heldout = data.heldout;
+  const system = data.system;
+  const finalHoldout = data.final_holdout;
 
   const heldoutFalseNegatives = heldout
     ? heldout.rows.filter((row) => row.expected === "urgent" && row.actual !== "urgent")
@@ -84,7 +83,9 @@ export default function Evaluation() {
           <span>
             Missing report(s): {data.missing.join(", ")}. Run{" "}
             <code>python3 -m ai_engine.evaluation.evaluate</code>,{" "}
-            <code>python3 -m ai_engine.evaluation.evaluate_heldout</code> and{" "}
+            <code>python3 -m ai_engine.evaluation.evaluate_heldout</code>,{" "}
+            <code>python3 -m ai_engine.evaluation.evaluate_final_holdout</code>,{" "}
+            <code>python3 -m ai_engine.evaluation.evaluate_system</code> and{" "}
             <code>python3 -m ai_engine.trust_profiling.ml_model</code>.
           </span>
         </div>
@@ -130,13 +131,14 @@ export default function Evaluation() {
               <span className="card-icon">
                 <CheckIcon size={17} />
               </span>
-              <h2>Held-out safety set</h2>
+              <h2>Validation safety set (38 cases)</h2>
             </div>
             <p className="muted small">
               {heldout.total} separate synthetic cases written before the updated matcher was
               tested. They cover direct statements, paraphrases, negation, ambiguous wording,
-              multiple symptoms and informal typing. These cases are not copied from the
-              development dataset.
+              multiple symptoms and informal typing. They are not copied from the development
+              dataset. Run 1 found wording gaps; those fixes were made, so this is a validation
+              set, not an untouched held-out set.
             </p>
 
             <div className="metric-explain">
@@ -242,6 +244,114 @@ export default function Evaluation() {
             </ul>
           </section>
         </>
+      )}
+
+      {finalHoldout && (
+        <section className="card">
+          <div className="card-head">
+            <span className="card-icon">
+              <CheckIcon size={17} />
+            </span>
+            <h2>Final held-out evaluation ({finalHoldout.total} fresh cases)</h2>
+          </div>
+          <p className="muted small">
+            Written after the safety rules were finalised for this phase and not used to choose
+            patterns. The result below is reported as measured.
+          </p>
+          <div className="stat-grid">
+            <div className="stat">
+              <span className="stat-value">
+                {finalHoldout.in_acceptable_range}/{finalHoldout.total}
+              </span>
+              <span className="stat-label">In acceptable range</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">{percent(finalHoldout.exact_rate)}</span>
+              <span className="stat-label">Exact expected severity</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">{percent(finalHoldout.urgent_recall)}</span>
+              <span className="stat-label">Urgent recall</span>
+            </div>
+            <div className="stat">
+              <span className="stat-value">
+                {finalHoldout.false_negative_ids.length}/{finalHoldout.false_positive_ids.length}
+              </span>
+              <span className="stat-label">False negatives / false positives</span>
+            </div>
+          </div>
+          <p className="fine-print">
+            Same author as the rules, small set, synthetic cases. This is a software regression
+            result, not clinical validation.
+          </p>
+        </section>
+      )}
+
+      {system && (
+        <section className="card">
+          <div className="card-head">
+            <span className="card-icon card-icon-violet">
+              <ActivityIcon size={17} />
+            </span>
+            <h2>Adaptive vs static system evaluation</h2>
+          </div>
+          <div className="metric-explain">
+            <div>
+              <strong>Response consistency</strong>
+              <span>Same input and profile give the same reply: {percent(system.response_consistency_rate)}</span>
+            </div>
+            <div>
+              <strong>Profile stability</strong>
+              <span>Repeated analysis gives the same estimate and scores: {percent(system.trust_profile_stability_rate)}</span>
+            </div>
+            <div>
+              <strong>Explainability</strong>
+              <span>Profile includes reasons, signals, method and disclaimer: {percent(system.explainability_rate)}</span>
+            </div>
+            <div>
+              <strong>Uncertainty communication</strong>
+              <span>Reply states limits or that it is not a diagnosis: {percent(system.uncertainty_communication_rate)}</span>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Measure</th>
+                  <th>Adaptive</th>
+                  <th>Static baseline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Safety text preserved word for word</td>
+                  <td>{percent(system.safety_rule_behavior.safety_text_preservation_adaptive)}</td>
+                  <td>{percent(system.safety_rule_behavior.safety_text_preservation_static)}</td>
+                </tr>
+                <tr>
+                  <td>Severity agreement with expected label</td>
+                  <td>{percent(system.safety_rule_behavior.adaptive_severity_agreement)}</td>
+                  <td>{percent(system.safety_rule_behavior.static_severity_agreement)}</td>
+                </tr>
+                <tr>
+                  <td>Reply has general information or next step (proxy)</td>
+                  <td>{percent(system.response_usefulness_proxy.adaptive)}</td>
+                  <td>{percent(system.response_usefulness_proxy.static)}</td>
+                </tr>
+                <tr>
+                  <td>Distinct reply styles</td>
+                  <td>{system.style_adaptation.adaptive_distinct_styles}</td>
+                  <td>{system.style_adaptation.static_distinct_styles}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="fine-print">
+            These are software checks on synthetic scenarios. “Usefulness” is only a proxy: it
+            checks that general information or an explicit next step is present. It does not show
+            that a person found the answer useful.
+          </p>
+        </section>
       )}
 
       {safety && (
