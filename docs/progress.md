@@ -56,10 +56,13 @@ is listed under "Next action".
 
 ## Next action
 
-1. Optional: connect a real PostgreSQL instance and run `pytest` with
+1. Browser smoke test is now repeatable from the repo:
+   `.venv/bin/python scripts/ui_smoke_test.py` (server on port 8000). It runs
+   the full journey, including conversation delete and account delete.
+2. Optional: connect a real PostgreSQL instance and run `pytest` with
    `TRUSTCHECK_DATABASE_URL` set.
-2. Optional: deploy behind HTTPS (single worker) with a real
-   `TRUSTCHECK_SECRET_KEY` and `TRUSTCHECK_COOKIE_SECURE=1`, then smoke-test the
-   same journey.
-3. For the final-year submission: rehearse `docs/demo-script.md`, prepare slides
+3. Optional: deploy behind HTTPS (single worker) with a real
+   `TRUSTCHECK_SECRET_KEY` and `TRUSTCHECK_COOKIE_SECURE=1`, then run the smoke
+   test against that URL.
+4. For the final-year submission: rehearse `docs/demo-script.md`, prepare slides
    from `docs/presentation.md`, and practice `docs/viva-prep.md`.

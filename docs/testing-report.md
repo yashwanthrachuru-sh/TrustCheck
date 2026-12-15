@@ -80,6 +80,17 @@ production build:
 
 Screenshots: `docs/screenshots/` (desktop and mobile).
 
+The same journey is repeatable from the repository:
+
+```bash
+.venv/bin/python scripts/ui_smoke_test.py
+```
+
+It expects the server on `http://127.0.0.1:8000`, uses headless Chrome, and
+prints a JSON summary. It registers a temporary test user, checks validation,
+login, consent, routine and urgent chat, pages, mobile layout, conversation
+delete and account delete.
+
 ## 4. Security test coverage
 
 - Security headers and CSP on API responses.
