@@ -25,6 +25,7 @@ npm-debug.log*
 # Secrets - never commit these
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 

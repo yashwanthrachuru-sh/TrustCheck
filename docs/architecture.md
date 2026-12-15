@@ -54,18 +54,20 @@ escalates when it must.
 |------|---------|--------|
 | `ai_engine/safety/safety_rules.py` | Three severities, fixed messages, concept patterns, clause-level negation and doubt checks, danger pairs | built |
 | `ai_engine/nlp/signals.py` | Seven signal families with matched words | built |
-| `ai_engine/trust_profiling/profiler.py` | Scoring rules, abstain state, reasons | built |
+| `ai_engine/trust_profiling/profiler.py` | Scoring rules, abstain state, rule confidence, changing-pattern flag, reasons | built |
 | `ai_engine/trust_profiling/ml_model.py` | TF-IDF + logistic regression, holdout report | built |
 | `ai_engine/response_engine/health_knowledge.py` | Fixed general text for 11 topics | built |
 | `ai_engine/response_engine/response_engine.py` | Safety first, then facts, then style | built |
 | `ai_engine/response_engine/static_baseline.py` | One-style baseline for comparison | built |
-| `ai_engine/response_engine/llm_client.py` | Optional Ollama, rejects unsafe text | built (off by default) |
+| `ai_engine/response_engine/llm_client.py` | Optional Ollama or OpenAI-compatible provider, timeout, cache, rejects unsafe text, template fallback | built (off by default) |
 | `ai_engine/scenarios/` | Schema, builder, validator | built |
 | `ai_engine/evaluation/evaluate.py` | Static vs adaptive report on the development set | built |
-| `ai_engine/evaluation/evaluate_heldout.py` | Report on the separate held-out safety set | built |
-| `backend/` | FastAPI, SQLite, auth, consent, insights | built |
+| `ai_engine/evaluation/evaluate_heldout.py` | Report on the validation safety set | built |
+| `ai_engine/evaluation/evaluate_final_holdout.py` | Report on the final held-out set | built |
+| `ai_engine/evaluation/evaluate_system.py` | Adaptive vs static system metrics | built |
+| `backend/` | FastAPI, SQLite/optional PostgreSQL, auth, consent, insights, security headers, Origin check, rate limiting, body limit | built |
 | `frontend/` | React pages (landing, auth, chat, history, profile, dashboard, evaluation, privacy, about), shared Layout, ProfilePanel, Icons and one design system in `styles.css` | built |
-| `tests/` | 103 pytest tests plus the plain-assert safety script | built |
+| `tests/` | 187 pytest tests plus the plain-assert safety script | built |
 
 ### 3a. How the safety matcher works
 
@@ -110,7 +112,13 @@ safety_events(id, conversation_id, severity, matched_json, created_at)
 ```
 
 All child rows use `ON DELETE CASCADE`, so deleting a user deletes everything.
-`data/trustcheck.db` is git-ignored.
+SQLite runs with `PRAGMA foreign_keys=ON`. Composite indexes cover
+`conversations(user_id, updated_at)`, `messages(conversation_id, id)`,
+`profile_snapshots(conversation_id, created_at)` and
+`safety_events(conversation_id, created_at)`. `init_db()` adds missing indexes
+with `checkfirst=True` without deleting rows. `data/trustcheck.db` is
+git-ignored. Set `TRUSTCHECK_DATABASE_URL` to use PostgreSQL; the driver
+`psycopg[binary]` is optional.
 
 **Change from the plan:** the plan had a per-data-type consent table. A single
 row with four boolean columns is simpler and expresses the same thing. It is
@@ -169,6 +177,23 @@ message list (`role="alert"` for urgent) and a distinct safety line at the top
 of each reply. A user can tell a safety instruction from ordinary information at
 a glance. See `docs/ui.md`.
 
+## 5b. Security middleware (as built)
+
+`backend/main.py` wraps API requests with:
+
+1. Body-size limit (`MAX_REQUEST_BYTES = 1_000_000`) -> `413`.
+2. Origin check on state-changing `/api/*` requests; same-origin or configured
+   dev origins only -> `403`.
+3. In-process sliding-window rate limits (`backend/rate_limit.py`) for login,
+   register and chat -> `429` with `Retry-After`.
+4. Security headers on every response (CSP, nosniff, frame deny, referrer
+   policy, permissions policy).
+5. Generic `500` handler that logs details server-side only.
+
+Optional LLM configuration lives on the server (`TRUSTCHECK_LLM_*`). No key is
+sent to the browser. See `docs/deployment.md` for HTTPS, proxy and shared-rate
+limiter notes.
+
 ## 6. Stack decisions
 
 - **React + Vite** for the UI, plain CSS, no UI framework: fewer moving parts.
@@ -184,14 +209,15 @@ a glance. See `docs/ui.md`.
 
 1. The scenario set is synthetic and written by us. It is development and
    regression data, not an independent test set.
-2. The safety list was extended after the first evaluation missed 3 of 23 urgent
-   cases. The 100% is therefore on tuned data.
+2. The safety rules were extended after the first evaluation missed 3 of 23
+   urgent cases. The 100% is therefore on tuned data.
 3. Negation is handled per clause, but a very long sentence can still put a
    negation in the wrong place. A denied warning sign returns "see a doctor
    soon" with a clarification, so denials never give a silent all-clear.
-4. The held-out safety set found 8 wording gaps on its first run. Those gaps
-   were fixed, so the second run (93.3% urgent recall) is no longer fully
-   unseen. The first run scored 46.7%.
+4. The validation safety set found 8 wording gaps on its first run. Those gaps
+   were fixed, so the second run (93.3% urgent recall) is validation data, not
+   fully unseen. The first run scored 46.7%. A fresh 22-case final held-out set
+   scored 22/22 acceptable, but it is small and author-written.
 5. The profiler labels were written by the same author as the rules, so
    agreement is high by construction.
 6. The model's holdout split shares sentence templates with training, so 96.7%

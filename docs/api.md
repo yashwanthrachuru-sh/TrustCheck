@@ -86,6 +86,7 @@ Response:
   "safety": {"severity": "routine", "matched": [], "message": "...", "is_emergency": false},
   "profile": {
     "profile": "balanced", "evidence": "moderate",
+    "confidence": 0.71, "trajectory": "stable",
     "scores": {"over_trusting": 0, "under_trusting": 0},
     "signals": [{"name": "skepticism", "count": 1, "description": "...", "matched": ["do not trust"]}],
     "reasons": ["..."], "method": "...", "disclaimer": "..."
@@ -97,7 +98,14 @@ Response:
   "style_suppressed": false,
   "profile_consent": true,
   "history_saved": true,
-  "sources": ["..."]
+  "sources": ["..."],
+  "sections": {
+    "safety": "SAFETY NOTE: ...",
+    "facts": "General information about ...",
+    "style": "How to use this: ...",
+    "next_step": "",
+    "note": ""
+  }
 }
 ```
 
@@ -121,7 +129,7 @@ Rules that the API guarantees:
 
 | Method | Path | Result |
 |--------|------|--------|
-| `GET` | `/api/conversations` | List of `{id, title, created_at, updated_at, message_count}` |
+| `GET` | `/api/conversations` | List of `{id, title, created_at, updated_at, message_count}`. Optional `?limit=` (1-200, default 100) and `?offset=` (default 0) |
 | `GET` | `/api/conversations/{id}` | `{id, title, ..., messages: [...], profiles: [...]}` |
 | `DELETE` | `/api/conversations/{id}` | Deletes one conversation |
 | `DELETE` | `/api/conversations` | Deletes all of the user's conversations |
@@ -147,8 +155,24 @@ Only the signed-in user's data is counted.
 ### `GET /api/evaluation`
 Returns `safety` (from `data/evaluation/evaluation_results.json`), `model`
 (from `data/evaluation/ml_report.json`), `heldout` (from
-`data/evaluation/heldout_results.json`), plus a `missing` list and a note about
-what the numbers do and do not show. It computes nothing itself.
+`data/evaluation/heldout_results.json`, the validation set), `final_holdout`
+(from `data/evaluation/final_holdout_results.json`) and `system` (from
+`data/evaluation/system_evaluation.json`), plus a `missing` list and a note
+about what the numbers do and do not show. It computes nothing itself.
+
+## Security and limits
+
+- Responses include `Content-Security-Policy`, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and a
+  `Permissions-Policy` header.
+- State-changing `/api/*` requests with a foreign `Origin` header are rejected
+  with `403`.
+- Request bodies above 1,000,000 bytes are rejected with `413`.
+- Login/register and chat are rate-limited per client address (defaults: 60 and
+  180 requests per 60 seconds). Over the limit returns `429` with `Retry-After`.
+- Unhandled server errors return a generic `500` JSON message; details stay in
+  server logs.
+- Set `TRUSTCHECK_COOKIE_SECURE=1` behind HTTPS to add the `Secure` cookie flag.
 
 ### `GET /api/health`
 ```json

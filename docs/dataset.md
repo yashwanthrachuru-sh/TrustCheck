@@ -78,10 +78,14 @@ insufficient".
 Result on the current file: **0 errors**, 1 warning (`uncertain` has only 4
 rows, which is intentional).
 
-## 6. The held-out safety set
+## 6. Validation safety set (formerly called held-out)
 
 File: `data/scenarios/heldout_scenarios.json` (38 cases).
 Evaluated by `ai_engine/evaluation/evaluate_heldout.py`.
+
+Role update: these cases were written before the rewritten matcher's first
+run. Run 1 found 8 wording gaps and those gaps were fixed, so this file is now
+the **validation** set. The final held-out set is separate (section 6a).
 
 This set is separate from the development set. The rules in
 `ai_engine/safety/safety_rules.py` were written first, and no pattern was
@@ -149,6 +153,26 @@ The honest held-out number for the rewritten matcher is run 1: 46.7% urgent
 recall on unseen wording. A second set written by someone else is needed before
 any higher claim.
 
+## 6a. Final held-out evaluation set
+
+File: `data/scenarios/final_holdout_scenarios.json` (22 cases).
+Evaluated by `ai_engine/evaluation/evaluate_final_holdout.py`.
+Written after the safety rules were finalised for this phase and not used to
+choose patterns. Categories: direct, paraphrase, negation, ambiguous, multiple,
+style, adversarial. Result: 22/22 in acceptable range, 22/22 exact, urgent
+recall 13/13, no false negatives or false positives. The same author wrote the
+cases and the rules, so this is a small synthetic software test, reported as
+measured in `data/evaluation/final_holdout_results.json`.
+
+### Dataset roles in one place
+
+| Role | File | Used for tuning? |
+|------|------|------------------|
+| Development / regression | `scenarios_v1.csv` (121) | Yes |
+| Validation | `heldout_scenarios.json` (38) | No for run 1; gaps fixed after run 1, so run 2 is validation |
+| Final held-out evaluation | `final_holdout_scenarios.json` (22) | No |
+| ML train/test split | `scenarios_v1.csv` rows, 75/25 | Model comparison only |
+
 ## 7. Known weaknesses
 
 - Template rows repeat sentence patterns, so a model can learn the template
@@ -163,7 +187,7 @@ any higher claim.
 - The held-out set has the same author as the rules, and 38 cases is small.
 - Severity labels are the author's judgement. No clinician reviewed them.
 
-## 7. What a real evaluation would need
+## 8. What a real evaluation would need
 
 A consented user study with the CSS short form (cyberchondria severity) and
 SHAI (trust in automation), before and after use, with institutional approval.

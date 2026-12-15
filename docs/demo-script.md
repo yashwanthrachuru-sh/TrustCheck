@@ -66,12 +66,20 @@ The profile is **Uncertain** with **low evidence**. Explain: one short message i
 not a pattern, so the system says so instead of guessing. The reply asks for
 three useful details.
 
+## 5b. Trust profile page (30 seconds)
+
+Open **Trust profile**. Point out the tentative wording, confidence, evidence
+level, reasons and the snapshots table from real conversations. This page is
+not a personality or diagnostic label.
+
 ## 6. Dashboard and evaluation (90 seconds)
 
 - **Dashboard**: own counts, profile mix, safety notices, top signals.
-- **Evaluation**: adaptive vs static table (both 100% safety, 5 styles vs 1),
-  urgent recall 23/23, override cases 69/69, profiler agreement 99.2%, model
-  96.7% with its limits listed.
+- **Evaluation**: validation set 38/38 acceptable range (with run 1 = 46.7%
+  urgent recall shown), final held-out set 22/22 and urgent 13/13, adaptive vs
+  static system table (both 100% safety, 5 styles vs 1), development urgent
+  recall 23/23, override cases 69/69, profiler agreement 99.2%, model 96.7%
+  with its limits listed.
 - Read one honest limit out loud. It shows the numbers are not invented.
 
 ## 7. Privacy (40 seconds)
@@ -91,4 +99,5 @@ git.
   project must explain each decision. The rules are one sentence each, and the
   model is shown beside them as a comparison.
 - **Are the results real?** Yes, from our own scripts on synthetic data. They
-  measure the system, not people. A user study is future work.
+  measure the system, not people. The validation set's first unseen run was
+  46.7% urgent recall; we show that too. A user study is future work.
