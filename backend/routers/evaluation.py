@@ -5,6 +5,7 @@ The numbers come from files that our own scripts wrote:
 
     data/evaluation/evaluation_results.json  (safety + profile comparison)
     data/evaluation/ml_report.json           (trained model report)
+    data/evaluation/heldout_results.json     (held-out safety evaluation)
 
 We do not compute numbers in the endpoint, and we do not invent any. If a file
 is missing, the endpoint says so, and the dashboard shows a "run the script"
@@ -20,6 +21,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends
 
 from ai_engine.evaluation.evaluate import RESULTS_PATH
+from ai_engine.evaluation.evaluate_heldout import REPORT_PATH as HELDOUT_PATH
 from ai_engine.trust_profiling.ml_model import REPORT_PATH
 from backend.deps import get_current_user
 from backend.models import User
@@ -40,12 +42,18 @@ def _read_json(path: Path) -> dict | None:
 def evaluation(user: User = Depends(get_current_user)):
     safety_report = _read_json(RESULTS_PATH)
     model_report = _read_json(REPORT_PATH)
+    heldout_report = _read_json(HELDOUT_PATH)
     return {
         "safety": safety_report,
         "model": model_report,
+        "heldout": heldout_report,
         "missing": [
             name
-            for name, value in (("evaluation_results.json", safety_report), ("ml_report.json", model_report))
+            for name, value in (
+                ("evaluation_results.json", safety_report),
+                ("ml_report.json", model_report),
+                ("heldout_results.json", heldout_report),
+            )
             if value is None
         ],
         "note": (

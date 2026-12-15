@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Evaluation from "./pages/Evaluation.jsx";
 import History from "./pages/History.jsx";
 import Landing from "./pages/Landing.jsx";
+import Profile from "./pages/Profile.jsx";
 
 const AuthContext = createContext(null);
 
@@ -23,7 +24,12 @@ function Protected({ children }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="page-loading">Checking your session…</div>;
+    return (
+      <div className="page-loading" role="status">
+        <span className="spinner" aria-hidden="true" />
+        Checking your session…
+      </div>
+    );
   }
   if (!user) {
     // Remember where the user wanted to go, so login can send them back.
@@ -84,6 +90,14 @@ export default function App() {
             element={
               <Protected>
                 <History />
+              </Protected>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <Protected>
+                <Profile />
               </Protected>
             }
           />

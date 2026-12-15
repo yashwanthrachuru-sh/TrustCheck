@@ -213,3 +213,6 @@ def test_evaluation_endpoint_returns_reports(client):
     data = client.get("/api/evaluation").json()
     assert "note" in data
     assert data["safety"] is not None or "evaluation_results.json" in data["missing"]
+    # The held-out safety report is exposed too, when its file exists.
+    assert "heldout" in data
+    assert data["heldout"] is not None or "heldout_results.json" in data["missing"]
