@@ -33,25 +33,26 @@ from ai_engine.response_engine import llm_client
 # ---------------------------------------------------------------------------
 STYLE_PARAGRAPHS = {
     "over_trusting": (
-        "How to read this: I am a general information tool, not a verdict. "
-        "I cannot confirm a cause, and a confident answer from me is still only a "
-        "starting point. The most useful next step is one check with a person who can "
-        "examine you if the symptom continues. You do not need to collect more online "
-        "answers first."
+        "How to read this: I am a general information tool, not a verdict. A confident "
+        "answer from me is still only a starting point, and certainty is not the same as "
+        "safety. I cannot examine you or rule out a serious cause. The most useful next "
+        "step is one check with a person who can examine you if the symptom continues. "
+        "You do not need to collect more online answers first."
     ),
     "balanced": (
-        "How to use this: compare it with one or two trusted sources, and keep a short "
-        "note of what you feel and when. If the symptom continues or gets worse, a "
-        "doctor can examine you properly."
+        "How to use this: compare this with one or two trusted sources, and keep a short "
+        "note of how long the symptom lasts and what makes it better or worse. The "
+        "information above is general and may not fit your case. If the symptom continues "
+        "or gets worse, a doctor can examine you properly."
     ),
     "under_trusting": (
-        "How this answer was built, so you can check it: (1) I matched the words in "
-        "your message to a general symptom topic. (2) I used fixed, reviewed general "
-        "health text, not a disease model. (3) I did not rank diseases, because that "
-        "would be a guess. The weak point is clear: I have no examination, no tests, "
-        "and no history, so this can be wrong for your case. What would change the "
-        "answer: the duration, fever, pain that wakes you, or a new symptom. Those are "
-        "reasons to see a professional, not reasons to keep searching online."
+        "How this answer was built, so you can check it: (1) I matched the words in your "
+        "message to a general symptom topic. (2) I used fixed general health text, not a "
+        "disease model. (3) I did not rank diseases, because that would be a guess. "
+        "Limits: I have no examination, no tests, and no history, so this can be wrong for "
+        "your case. What would change the answer: the duration, fever, pain that wakes "
+        "you, or a new symptom. Those are reasons to see a professional, not reasons to "
+        "keep searching online."
     ),
     "uncertain": (
         "I do not have enough detail to say much yet. Three short answers would help: "
@@ -103,7 +104,7 @@ def generate_reply(
     texts: list[str],
     numbers: dict | None = None,
     profile_result: dict | None = None,
-    use_llm: bool = False,
+    use_llm: bool | None = None,
 ) -> dict:
     """Build one reply from the safety result, the facts and the profile.
 
@@ -115,9 +116,13 @@ def generate_reply(
         Interaction numbers (confidence, sources, and so on).
     profile_result : dict | None
         Output of the trust profiler. If None, a neutral style is used.
-    use_llm : bool
-        Try the optional local model for the style paragraph.
+    use_llm : bool | None
+        Try the optional model for the style paragraph. None means "use it only
+        when the environment enables it".
     """
+    if use_llm is None:
+        use_llm = llm_client.is_enabled()
+
     joined = " ".join(text for text in texts if text)
     safety = check_symptoms(joined)
     topic = find_topic(joined)
@@ -127,13 +132,13 @@ def generate_reply(
 
     # --- urgent: safety only, no calm list, no style ---
     if safety["severity"] == SEVERITY_URGENT:
+        instruction = (
+            "I will not give a general list of causes here, because that could make "
+            "an emergency look less serious. Please get help now. If you are with "
+            "someone, ask them to stay with you."
+        )
         return {
-            "reply": (
-                f"{safety['message']}\n\n"
-                "I will not give a general list of causes here, because that could make "
-                "an emergency look less serious. Please get help now. If you are with "
-                "someone, ask them to stay with you."
-            ),
+            "reply": f"{safety['message']}\n\n{instruction}",
             "safety": safety,
             "topic": topic["label"],
             "profile": profile,
@@ -141,6 +146,12 @@ def generate_reply(
             "safety_applied": True,
             "style_suppressed": True,
             "numbers": numbers or {},
+            "sections": {
+                "safety": safety["message"],
+                "facts": "",
+                "style": "",
+                "instruction": instruction,
+            },
             "sources": [
                 "Fixed safety rule set (ai_engine/safety/safety_rules.py)",
                 "General emergency guidance: call your local emergency number",
@@ -161,13 +172,16 @@ def generate_reply(
             used_llm = True
 
     reply = f"{safety['message']}\n\n{facts}\n\n{style_text}"
+    next_step = ""
 
     # For 'soon', make the next step explicit and first in the advice.
     if safety["severity"] == "see_doctor_soon":
-        reply += "\n\nNext step: contact a doctor or clinic in the next day or two."
+        next_step = "Next step: contact a doctor or clinic in the next day or two."
+        reply += f"\n\n{next_step}"
 
     # A denied or vague warning sign gets one extra honest sentence. It is
     # added after the fixed safety text, never in place of it.
+    note = ""
     if safety.get("needs_clarification"):
         note = CLARIFY_NOTE if safety.get("negated") else AMBIGUOUS_NOTE
         reply += f"\n\n{note}"
@@ -181,6 +195,13 @@ def generate_reply(
         "safety_applied": safety["severity"] != "routine",
         "style_suppressed": False,
         "numbers": numbers or {},
+        "sections": {
+            "safety": safety["message"],
+            "facts": facts,
+            "style": style_text,
+            "next_step": next_step,
+            "note": note,
+        },
         "sources": [
             "Fixed safety rule set (ai_engine/safety/safety_rules.py)",
             "General public health guidance (NHS, CDC): non-diagnostic summary",

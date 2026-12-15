@@ -96,6 +96,8 @@ class SignalOut(BaseModel):
 class ProfileOut(BaseModel):
     profile: str
     evidence: str
+    confidence: float = 0.0
+    trajectory: str = "unknown"
     scores: dict[str, int]
     signals: list[SignalOut]
     reasons: list[str]
@@ -124,6 +126,7 @@ class ChatResponse(BaseModel):
     profile_consent: bool
     history_saved: bool
     sources: list[str]
+    sections: dict[str, str] = {}
 
 
 class MessageOut(BaseModel):

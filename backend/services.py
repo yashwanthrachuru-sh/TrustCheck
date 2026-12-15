@@ -175,4 +175,5 @@ def handle_message(db: Session, user, message: str, conversation_id: int | None,
         "profile_consent": analyse_profile,
         "history_saved": saved,
         "sources": result["sources"],
+        "sections": result.get("sections", {}),
     }

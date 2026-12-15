@@ -128,6 +128,19 @@ SIGNAL_DESCRIPTIONS = {
 }
 
 
+def _phrase_spans(text: str, phrase: str) -> list[tuple[int, int]]:
+    """Find all start/end positions of one phrase in the text."""
+    spans: list[tuple[int, int]] = []
+    start = 0
+    while True:
+        index = text.find(phrase, start)
+        if index == -1:
+            break
+        spans.append((index, index + len(phrase)))
+        start = index + 1
+    return spans
+
+
 def extract_signals(texts: list[str]) -> dict:
     """Find every signal category in a list of user messages.
 
@@ -141,6 +154,10 @@ def extract_signals(texts: list[str]) -> dict:
 
     Repeated phrases count more than once across turns, but each distinct
     phrase is listed once per category, so the UI stays readable.
+
+    Overlapping phrases in one category are counted once. For example,
+    "sources" contains "source"; counting both would double-count one word
+    and make the score depend on the phrase list order.
     """
     joined = normalize(" ".join(texts))
     counts: dict[str, int] = {}
@@ -148,13 +165,23 @@ def extract_signals(texts: list[str]) -> dict:
 
     for category, phrases in SIGNAL_PATTERNS.items():
         hits: list[str] = []
-        total = 0
+        occurrences: list[tuple[int, int, str]] = []
         for phrase in phrases:
-            how_many = joined.count(phrase)
-            if how_many:
-                total += how_many
+            for start, end in _phrase_spans(joined, phrase):
+                occurrences.append((start, end, phrase))
+
+        # Longer phrases win when two phrases start at the same place.
+        occurrences.sort(key=lambda item: (item[0], -(item[1] - item[0])))
+        accepted: list[tuple[int, int, str]] = []
+        for start, end, phrase in occurrences:
+            if any(start < other_end and end > other_start for other_start, other_end, _ in accepted):
+                continue
+            accepted.append((start, end, phrase))
+
+        for _, _, phrase in accepted:
+            if phrase not in hits:
                 hits.append(phrase)
-        counts[category] = total
+        counts[category] = len(accepted)
         matches[category] = hits
 
     return {
