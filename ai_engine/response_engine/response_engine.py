@@ -20,7 +20,12 @@ separately for the UI and the evaluation dashboard.
 """
 
 from ai_engine.response_engine.health_knowledge import find_topic
-from ai_engine.safety.safety_rules import SEVERITY_URGENT, check_symptoms
+from ai_engine.safety.safety_rules import (
+    AMBIGUOUS_NOTE,
+    CLARIFY_NOTE,
+    SEVERITY_URGENT,
+    check_symptoms,
+)
 from ai_engine.response_engine import llm_client
 
 # ---------------------------------------------------------------------------
@@ -160,6 +165,12 @@ def generate_reply(
     # For 'soon', make the next step explicit and first in the advice.
     if safety["severity"] == "see_doctor_soon":
         reply += "\n\nNext step: contact a doctor or clinic in the next day or two."
+
+    # A denied or vague warning sign gets one extra honest sentence. It is
+    # added after the fixed safety text, never in place of it.
+    if safety.get("needs_clarification"):
+        note = CLARIFY_NOTE if safety.get("negated") else AMBIGUOUS_NOTE
+        reply += f"\n\n{note}"
 
     return {
         "reply": reply,

@@ -99,6 +99,45 @@ def test_validator_catches_bad_number(dataset):
     assert any("confidence_1_10" in error for error in result["errors"])
 
 
+def test_validator_flags_empty_dataset(dataset):
+    result = validate(dataset.iloc[0:0])
+    assert "Dataset is empty." in result["errors"]
+
+
+def test_validator_flags_blank_required_value(dataset):
+    broken = dataset.copy()
+    broken.loc[3, "user_text"] = ""
+    result = validate(broken)
+    assert any("missing value in 'user_text'" in error for error in result["errors"])
+
+
+def test_validator_allows_blank_optional_columns(dataset):
+    clean = dataset.copy()
+    clean["notes"] = ""
+    assert validate(clean)["errors"] == []
+
+
+def test_validator_flags_bad_age_band(dataset):
+    broken = dataset.copy()
+    broken.loc[2, "age_band"] = "16-17"
+    result = validate(broken)
+    assert any("age_band" in error for error in result["errors"])
+
+
+def test_validator_flags_bad_yes_no(dataset):
+    broken = dataset.copy()
+    broken.loc[4, "asks_for_source"] = "maybe"
+    result = validate(broken)
+    assert any("asks_for_source" in error for error in result["errors"])
+
+
+def test_validator_flags_out_of_range_duration(dataset):
+    broken = dataset.copy()
+    broken.loc[5, "duration_days"] = 900
+    result = validate(broken)
+    assert any("duration_days" in error for error in result["errors"])
+
+
 def test_validator_flags_weak_evidence_label(dataset):
     broken = dataset.copy()
     broken.loc[0, "profile_label"] = "over_trusting"

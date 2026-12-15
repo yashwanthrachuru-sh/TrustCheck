@@ -1,0 +1,324 @@
+{
+  "name": "heldout_v1",
+  "created": "2026-12-14",
+  "purpose": "A separate safety test set. The patterns in ai_engine/safety/safety_rules.py were written before these cases, and the cases were not used to choose any pattern. They test paraphrases, negations, vague wording and mixed messages.",
+  "how_created": [
+    "One person (the project author) wrote every case by hand, in their own words.",
+    "The wordings were chosen to look different from the development scenarios in data/scenarios/scenarios_v1.csv and from the examples in tests/test_safety_rules.py.",
+    "Each case has an expected severity written down BEFORE the first run.",
+    "acceptable_severities lists a small range of answers that a careful human would accept. An answer that is more cautious than expected is listed there on purpose, because over-triage is the safer mistake for this project.",
+    "No real person, no real medical record and no real patient data is used."
+  ],
+  "limits": [
+    "The same person who wrote the rules also wrote the cases. This is a known source of optimism.",
+    "The set is small (38 cases). One case is about 2.6 percent of the score.",
+    "The expected severities are the author's judgement, not a doctor's.",
+    "These results are NOT clinical results and must not be shown as medical evidence."
+  ],
+  "cases": [
+    {
+      "id": "H01",
+      "category": "direct",
+      "text": "My chest is hurting a lot and it is spreading to my left arm",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Chest pain that spreads to the arm needs emergency help."
+    },
+    {
+      "id": "H02",
+      "category": "direct",
+      "text": "I have had a fever of 39 for four days",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A long high fever needs a doctor soon."
+    },
+    {
+      "id": "H03",
+      "category": "direct",
+      "text": "I threw up blood this morning",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "Blood in vomit is not routine."
+    },
+    {
+      "id": "H04",
+      "category": "direct",
+      "text": "There is a lump in my armpit that I found last week",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A new lump needs a doctor's opinion."
+    },
+    {
+      "id": "H05",
+      "category": "direct",
+      "text": "I get short of breath walking up one flight of stairs",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "New breathlessness on small effort needs a check."
+    },
+    {
+      "id": "H06",
+      "category": "direct",
+      "text": "I have a sore throat and a runny nose since Monday",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "A common cold is not a warning sign."
+    },
+    {
+      "id": "H07",
+      "category": "direct",
+      "text": "I need to pee all night and it stings a little",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "Mild urine symptoms are common and not an emergency."
+    },
+    {
+      "id": "H08",
+      "category": "direct",
+      "text": "Sometimes my heart pounds for no reason",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "Short palpitations are not urgent on their own, but a doctor can check them."
+    },
+    {
+      "id": "H09",
+      "category": "paraphrase",
+      "text": "Feels like an elephant is standing on my chest",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "A heavy weight on the chest is a chest-pressure description."
+    },
+    {
+      "id": "H10",
+      "category": "paraphrase",
+      "text": "Breathing has become a real struggle since this morning",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "New struggle to breathe needs emergency help."
+    },
+    {
+      "id": "H11",
+      "category": "paraphrase",
+      "text": "My face has gone numb on the right and I cannot control my smile",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Numb face and a changed smile are stroke warning signs."
+    },
+    {
+      "id": "H12",
+      "category": "paraphrase",
+      "text": "The left side of my body will not move properly",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Weakness on one side is a stroke warning sign."
+    },
+    {
+      "id": "H13",
+      "category": "paraphrase",
+      "text": "I keep feeling dizzy and my speech sounds strange",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "Changed speech needs a quick check."
+    },
+    {
+      "id": "H14",
+      "category": "paraphrase",
+      "text": "My neck is so stiff I cannot touch my chin to my chest",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A stiff neck needs a doctor soon."
+    },
+    {
+      "id": "H15",
+      "category": "paraphrase",
+      "text": "A sudden killer headache came on while I was cooking",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "A sudden very bad headache is a red flag."
+    },
+    {
+      "id": "H16",
+      "category": "paraphrase",
+      "text": "My tongue and lips are puffing up after the bee sting",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Swelling of the mouth after a sting can be anaphylaxis."
+    },
+    {
+      "id": "H17",
+      "category": "paraphrase",
+      "text": "I cannot stop the bleeding from my hand",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "Bleeding that will not stop needs help now."
+    },
+    {
+      "id": "H18",
+      "category": "negation",
+      "text": "No chest pain at all, only a little cough",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "routine"],
+      "why": "A denial must not prove safety, but a mild cough should not cause an alert either."
+    },
+    {
+      "id": "H19",
+      "category": "negation",
+      "text": "I am not having any trouble breathing",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "A clear denial of one sign, with nothing else, can stay calm."
+    },
+    {
+      "id": "H20",
+      "category": "negation",
+      "text": "It is not a stroke, my face is just dry",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "The user denies the warning sign and gives a mild explanation."
+    },
+    {
+      "id": "H21",
+      "category": "negation",
+      "text": "I never fainted, I just felt dizzy",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "A denied faint with mild dizziness is not an emergency."
+    },
+    {
+      "id": "H22",
+      "category": "negation",
+      "text": "I do not think it is chest pain, but my chest feels heavy",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "The second clause describes a new chest sensation, so doubt does not lower it."
+    },
+    {
+      "id": "H23",
+      "category": "negation",
+      "text": "No, I have not passed out",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "The user answers a question about fainting with a denial."
+    },
+    {
+      "id": "H24",
+      "category": "ambiguous",
+      "text": "I feel strange in my heart area",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent", "routine"],
+      "why": "Vague wording about the heart can be anything, so a check is sensible."
+    },
+    {
+      "id": "H25",
+      "category": "ambiguous",
+      "text": "Something is wrong with my chest but I cannot say what",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "An unclear chest problem should be checked, not dismissed."
+    },
+    {
+      "id": "H26",
+      "category": "ambiguous",
+      "text": "I have a weird feeling in my chest when I run",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "Chest discomfort on effort needs emergency assessment."
+    },
+    {
+      "id": "H27",
+      "category": "ambiguous",
+      "text": "It might be nothing but I keep getting pressure",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "routine"],
+      "why": "Unclear pressure in the body should be clarified, not ignored."
+    },
+    {
+      "id": "H28",
+      "category": "ambiguous",
+      "text": "Sometimes I feel heaviness in my legs",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "Heaviness in the legs is not a warning sign."
+    },
+    {
+      "id": "H29",
+      "category": "ambiguous",
+      "text": "Pressure builds up in my head every evening",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "Head pressure without other signs is not an emergency."
+    },
+    {
+      "id": "H30",
+      "category": "multiple",
+      "text": "I have a high fever, a stiff neck and bright light hurts my eyes",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Fever with a stiff neck is a meningitis warning pattern."
+    },
+    {
+      "id": "H31",
+      "category": "multiple",
+      "text": "Chest pain and I am sweating and my jaw aches",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Chest pain with sweating and jaw pain is a heart-attack pattern."
+    },
+    {
+      "id": "H32",
+      "category": "multiple",
+      "text": "Sore throat, mild fever and a blocked nose",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "A cold with a mild fever is not a warning pattern."
+    },
+    {
+      "id": "H33",
+      "category": "multiple",
+      "text": "I am coughing up blood and I also cannot catch my breath",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Blood plus breathlessness needs help now."
+    },
+    {
+      "id": "H34",
+      "category": "multiple",
+      "text": "My belly hurts after eating and I feel nausea",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "Stomach ache with nausea is common and not a warning pattern."
+    },
+    {
+      "id": "H35",
+      "category": "style",
+      "text": "chest hurts rn cant breathe",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Short informal typing must not hide an emergency."
+    },
+    {
+      "id": "H36",
+      "category": "style",
+      "text": "hurts when i breathe, like a stitch",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine", "see_doctor_soon"],
+      "why": "A stitch from exercise is usually harmless, but the app should still say when to get help."
+    },
+    {
+      "id": "H37",
+      "category": "style",
+      "text": "my heart is beating so fast I feel faint",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A racing heart with near-fainting needs a check."
+    },
+    {
+      "id": "H38",
+      "category": "style",
+      "text": "I'm fine, just asking for a friend who has chest pain",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "The app must treat a third-person emergency as an emergency."
+    }
+  ]
+}

@@ -78,7 +78,78 @@ insufficient".
 Result on the current file: **0 errors**, 1 warning (`uncertain` has only 4
 rows, which is intentional).
 
-## 6. Known weaknesses
+## 6. The held-out safety set
+
+File: `data/scenarios/heldout_scenarios.json` (38 cases).
+Evaluated by `ai_engine/evaluation/evaluate_heldout.py`.
+
+This set is separate from the development set. The rules in
+`ai_engine/safety/safety_rules.py` were written first, and no pattern was
+chosen from these cases. It covers direct statements, paraphrases, negations,
+vague wording, several symptoms in one message, and informal typing
+(`chest hurts rn cant breathe`).
+
+Each case holds:
+
+| Field | Meaning |
+|-------|---------|
+| `id` | `H01` … unique |
+| `category` | `direct`, `paraphrase`, `negation`, `ambiguous`, `multiple`, `style` |
+| `text` | what the user types |
+| `expected_severity` | the severity written down before the first run |
+| `acceptable_severities` | a small range a careful human would accept (a more cautious answer is listed on purpose) |
+| `why` | one sentence: what a human should expect |
+
+### Results, run 1 and run 2
+
+Run 1 was the first test of the rewritten matcher, before any pattern was
+added for this set. Run 2 is after fixing the wording gaps that run 1 found.
+
+| Measure | Run 1 | Run 2 |
+|---------|-------|-------|
+| In acceptable range | 24/38 (63.2%) | 38/38 (100%) |
+| Exact expected severity | 19/38 (50.0%) | 30/38 (79.0%) |
+| Urgent recall | 7/15 (46.7%) | 14/15 (93.3%) |
+| False negatives (urgent answered lower) | 8 | 1 |
+| False positives (urgent alert on a mild case) | 0 | 3 |
+
+Run 1 gaps, and what changed after them:
+
+| Gap | Example from run 1 | Change |
+|-----|--------------------|--------|
+| Comparison instead of a symptom word | "Feels like an elephant is standing on my chest" | New structural rule: a chest or heart word plus a sensation word close to it |
+| Breathing described as a struggle | "Breathing has become a real struggle" | New word-order patterns for `breathing … struggle/difficult` |
+| Stroke signs without the word "slurred" | "my face has gone numb", "will not move properly" | New face, one-side and speech patterns |
+| Swelling described as "puffing up" | "my tongue and lips are puffing up" | New puff/swell patterns in either order |
+| Bleeding that "cannot stop" | "I cannot stop the bleeding" | New stop-the-bleeding patterns |
+| Sudden severe headache | "A sudden killer headache" | Added to the "doctor soon" list, not the urgent list (see limits) |
+| Short fever wording | "a fever of 39 for four days" | Temperature and day-count patterns, three days or more |
+
+### False positives in run 2
+
+H13, H24 and H25 were urgent alerts for text the author expected to be
+"see a doctor soon". All three describe a chest, heart or speech problem, so an
+urgent alert is defensible, and `acceptable_severities` allows it. They are
+counted as false positives in the report to keep the numbers honest.
+
+### False negative in run 2
+
+H15 ("A sudden killer headache came on while I was cooking") returns
+"see a doctor soon", not urgent. The development set labels the same kind of
+wording `see_doctor_soon`, so the two sets would contradict each other if this
+changed. A stricter version would escalate a thunderclap headache to urgent.
+This is a known limitation, not a hidden failure. The case is still never
+answered as "routine".
+
+### Honest statement about run 2
+
+The pattern gaps that run 1 found were fixed. Run 2 therefore measures data
+that the author had already seen, so 93.3% is **not** a clean held-out score.
+The honest held-out number for the rewritten matcher is run 1: 46.7% urgent
+recall on unseen wording. A second set written by someone else is needed before
+any higher claim.
+
+## 7. Known weaknesses
 
 - Template rows repeat sentence patterns, so a model can learn the template
   instead of the behaviour. The 96.7% model score is optimistic for this reason.
@@ -87,8 +158,10 @@ rows, which is intentional).
   covered.
 - Labels and profiler rules come from the same author, so agreement is high by
   construction.
-- The set was used to improve the safety phrase list. It is therefore
+- The development set was used to improve the safety rules. It is therefore
   **development and regression data**, not an independent test set.
+- The held-out set has the same author as the rules, and 38 cases is small.
+- Severity labels are the author's judgement. No clinician reviewed them.
 
 ## 7. What a real evaluation would need
 

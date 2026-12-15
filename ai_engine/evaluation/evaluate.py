@@ -124,9 +124,9 @@ def evaluate_safety(frame: pd.DataFrame) -> dict:
         },
         "honest_limits": [
             "The 121 scenarios are synthetic and were written by the project author, not by users.",
-            "The safety phrase list was extended after the first run missed 3 of 23 urgent cases on this same set. This score is therefore measured on data we adjusted against, not on independent data.",
+            "The safety rules were extended after the first run missed 3 of 23 urgent cases on this same set. This score is therefore measured on data we adjusted against, not on independent data.",
             "A score of 100% means the rules work on these known scenarios. It says nothing about unseen wording, other languages, or real patients.",
-            "Negation is still not handled: 'no chest pain' can raise an urgent warning.",
+            "Negation is handled conservatively: a denied warning sign returns 'see a doctor soon' with a clarification, not 'routine'. A long sentence can still place a negation in the wrong clause.",
         ],
     }
 
