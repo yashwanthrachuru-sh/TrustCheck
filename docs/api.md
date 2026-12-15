@@ -145,9 +145,10 @@ user only; another user gets `404`.
 Only the signed-in user's data is counted.
 
 ### `GET /api/evaluation`
-Returns the contents of `data/evaluation/evaluation_results.json` and
-`data/evaluation/ml_report.json`, plus a `missing` list and a note about what
-the numbers do and do not show. It computes nothing itself.
+Returns `safety` (from `data/evaluation/evaluation_results.json`), `model`
+(from `data/evaluation/ml_report.json`), `heldout` (from
+`data/evaluation/heldout_results.json`), plus a `missing` list and a note about
+what the numbers do and do not show. It computes nothing itself.
 
 ### `GET /api/health`
 ```json

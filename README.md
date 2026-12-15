@@ -6,11 +6,11 @@ is safe.
 
 Final-year B.Tech (CSM / AI-ML) major project.
 
-> **Status: version 1.0 (working application).** The safety engine, trust
-> profiler, adaptive response engine, trained comparison model, FastAPI
-> backend, SQLite database, React web app, evaluation dashboard and test suite
-> are built and run. Every number in this README comes from our own runs on
-> synthetic data, and each one says what produced it.
+> **Status: version 1.1 (working application, redesigned UI).** The safety
+> engine, trust profiler, adaptive response engine, trained comparison model,
+> FastAPI backend, SQLite database, redesigned React web app, evaluation
+> dashboard and test suite are built and run. Every number in this README comes
+> from our own runs on synthetic data, and each one says what produced it.
 
 ---
 
@@ -56,14 +56,19 @@ signals it used, and changes the explanation style.
 
 | Page | Path | What it does |
 |------|------|--------------|
-| Landing | `/` | Explains the idea, the three profiles and the safety rule |
-| Sign in / Sign up | `/signin`, `/register` | Account creation, session cookie |
-| Chat | `/chat` | Conversation, live safety alert, profile panel, optional context |
+| Landing | `/` | Hero, feature overview, how it works, profiles, safety and privacy sections |
+| Sign in / Sign up | `/signin`, `/register` | Account creation, validation, password visibility, loading and error states |
+| Chat | `/chat` | Conversation, history rail, new chat, live safety banner, formatted replies, timestamps, profile panel, optional context, retry |
 | History | `/history` | Saved conversations, open and delete |
-| Dashboard | `/dashboard` | Own statistics: counts, profile mix, safety notices, signals |
-| Evaluation | `/evaluation` | Static vs adaptive results, profiler and model numbers, honest limits |
-| Privacy | `/privacy` | Consent switches, delete all conversations, delete account |
+| Trust profile | `/profile` | Latest interaction profile, contributing signals, uncertainty explanation, profile history |
+| Dashboard | `/dashboard` | Welcome, own statistics, recent conversations, profile mix, safety notices, signals |
+| Evaluation | `/evaluation` | Held-out and development results, static vs adaptive, safety intervention stats, profiler and model numbers, honest limits |
+| Privacy | `/privacy` | Consent switches, what data is collected and why, delete one/all conversations, delete account |
 | About & safety | `/about` | Safety design, limits, what the project does not do |
+
+Every page uses the same design system (`frontend/src/styles.css`), loads real
+backend data, and has loading, empty, error and success states. Screenshots of
+the running app are in `docs/screenshots/`; details are in `docs/ui.md`.
 
 ## 5. Stack
 
@@ -75,7 +80,7 @@ signals it used, and changes the explanation style.
 | NLP / ML | scikit-learn (TF-IDF, logistic regression), pandas, NumPy |
 | Safety | Hand-written rules, no model involved |
 | Auth | PBKDF2-SHA256 password hashes, HMAC-signed session cookie (HttpOnly) |
-| Tests | pytest (46 tests) |
+| Tests | pytest (103 tests) |
 
 ## 6. Quick start
 
@@ -122,12 +127,13 @@ cd frontend && npm run dev      # http://localhost:5173, /api is proxied to 8000
 ## 7. Tests and scripts
 
 ```bash
-.venv/bin/python -m pytest tests/ -q                       # 46 tests
+.venv/bin/python -m pytest tests/ -q                       # 103 tests
 python3 tests/test_safety_rules.py                         # plain-assert safety checks
 
 .venv/bin/python -m ai_engine.scenarios.scenario_builder    # rebuild the dataset
 .venv/bin/python -m ai_engine.scenarios.validate_scenarios  # check dataset quality
 .venv/bin/python -m ai_engine.evaluation.evaluate           # static vs adaptive report
+.venv/bin/python -m ai_engine.evaluation.evaluate_heldout   # held-out safety set
 .venv/bin/python -m ai_engine.trust_profiling.ml_model      # train and score the model
 ```
 
@@ -140,6 +146,9 @@ python3 tests/test_safety_rules.py                         # plain-assert safety
 | Urgent cases detected | 23/23 | `evaluate.py` |
 | "Safety must override" cases respected | 69/69 | `evaluate.py` |
 | Fixed safety text present word for word | 100% | `evaluate.py` |
+| Held-out safety set: expected range | 38/38 (100%) | `evaluate_heldout.py` |
+| Held-out safety set: exact severity | 30/38 (79%) | `evaluate_heldout.py` |
+| Held-out urgent recall | 14/15 (93.3%) | `evaluate_heldout.py` |
 | Rule-profiler agreement with dataset labels | 99.2% | `evaluate.py` |
 | Model accuracy (25% holdout) | 96.7% | `ml_model.py` |
 | Model macro F1 | 0.968 | `ml_model.py` |
@@ -147,9 +156,15 @@ python3 tests/test_safety_rules.py                         # plain-assert safety
 **Read these with the limits attached, and repeat them where they are used:**
 
 - The scenarios are synthetic and written by the project author.
-- The safety phrase list was extended after the first run missed 3 of 23 urgent
+- The safety rules were extended after the first run missed 3 of 23 urgent
   cases on this same set. The 100% is measured on data we adjusted against, so
   it is **not** an independent test.
+- The held-out set was written before the first run of the new matcher, and no
+  pattern was chosen from it. But the first run scored 46.7% urgent recall, so
+  the pattern gaps it found were fixed. The 93.3% above is the second run, so it
+  is no longer fully unseen. Both numbers are in `docs/dataset.md`.
+- The held-out cases were written by the same person who wrote the rules, and
+  the expected severities are that person's judgement, not a doctor's.
 - The profiler labels use the same rules the profiler follows, so 99.2% shows
   rule consistency, not real-world accuracy.
 - The model's test split shares sentence templates with the training data, so
@@ -172,7 +187,7 @@ TrustCheck/
 │   │   ├── static_baseline.py          One-style baseline for comparison
 │   │   └── llm_client.py               Optional Ollama client, safe fallback
 │   ├── scenarios/                      Schema, builder, validator
-│   └── evaluation/evaluate.py          Static vs adaptive evaluation
+│   └── evaluation/                     evaluate.py (dev set), evaluate_heldout.py
 ├── backend/
 │   ├── main.py                         FastAPI app, static frontend serving
 │   ├── models.py                       users, consents, conversations, messages,
@@ -182,13 +197,21 @@ TrustCheck/
 │   └── routers/                        auth, consent, chat, conversations,
 │                                       insights, evaluation
 ├── frontend/src/                       React pages and components
+│   ├── components/                     Layout, ProfilePanel, Icons
+│   └── pages/                          Landing, Auth, Chat, History, Profile,
+│                                       Dashboard, Evaluation, Consent, About
 ├── data/
 │   ├── scenarios/scenarios_v1.csv      121 synthetic scenarios
 │   ├── scenarios/handwritten_scenarios.json
-│   └── evaluation/                     evaluation_results.json, ml_report.json
-├── docs/                               architecture, API, dataset, demo, viva prep
+│   ├── scenarios/heldout_scenarios.json  38 held-out safety cases
+│   └── evaluation/                     evaluation_results.json, ml_report.json,
+│                                       heldout_results.json
+├── docs/                               architecture, API, dataset, safety, UI,
+│   ├── screenshots/                    screenshots of the running app
+│   ├── evaluation-report.md            full evaluation report
+│   └── ...                             demo, viva prep, requirements
 ├── src/day01_python_basics/            Week 1 learning programs (kept)
-├── tests/                              46 tests
+├── tests/                              103 tests
 └── daily-progress/                     Day-by-day notes
 ```
 
@@ -211,8 +234,17 @@ safety_rules.check_symptoms()      <- always runs, never optional
   list can read as reassurance in an emergency.
 - An urgent result also wins over a "calm" profile. This is tested
   (`test_urgent_message_overrides_everything`).
-- Known limits: phrase matching misses paraphrases, can fire on other meanings,
-  and does not handle negation ("no chest pain" can still fire).
+- The matcher does not use keywords only. Each warning sign is a group of
+  word patterns, and every match is checked against the clause it sits in for
+  negation ("no", "without", "denies") and doubt ("not sure", "might be").
+- A denial is never taken as proof of safety. "I don't have chest pain" returns
+  a "see a doctor soon" note with a clarifying sentence, not a silent
+  "routine" answer. Doubt does not weaken a sign: "not sure whether this is
+  chest pain" counts as chest pain.
+- Known limits: pattern matching still misses wording outside every pattern. A
+  sudden severe headache returns "see a doctor soon", not an emergency alert.
+  Negation is scoped to one clause, so a very long sentence can put it in the
+  wrong place.
 
 ## 11. Data, consent and privacy
 
@@ -232,14 +264,18 @@ safety_rules.check_symptoms()      <- always runs, never optional
 - Architecture and data flow: `docs/architecture.md`
 - API reference: `docs/api.md`
 - Dataset documentation: `docs/dataset.md`
+- Safety engine documentation: `docs/safety.md`
+- UI design and page guide: `docs/ui.md`
+- Evaluation report: `docs/evaluation-report.md`
 - Demonstration script: `docs/demo-script.md`
 - Viva preparation: `docs/viva-prep.md`
 - Daily notes: `daily-progress/week-01/`, `daily-progress/week-02/`
 
 ## 13. Limits and future work
 
-- More scenarios with paraphrased, indirect wording, to reduce false negatives.
-- Negation handling in the safety layer ("no chest pain").
+- A second held-out set, written by another person, to measure the safety layer
+  without the author's own wording habits.
+- A clinician review of the warning-sign list and the expected severities.
 - A consented user study with CSS short form and SHAI instruments, if
   institutional approval is granted. Only then can we talk about trust effects.
 - Postgres instead of SQLite for a multi-user deployment.

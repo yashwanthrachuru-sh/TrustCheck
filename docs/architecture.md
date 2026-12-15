@@ -52,7 +52,7 @@ escalates when it must.
 
 | Path | Purpose | Status |
 |------|---------|--------|
-| `ai_engine/safety/safety_rules.py` | Three severities, fixed messages, phrase rules, danger pairs | built |
+| `ai_engine/safety/safety_rules.py` | Three severities, fixed messages, concept patterns, clause-level negation and doubt checks, danger pairs | built |
 | `ai_engine/nlp/signals.py` | Seven signal families with matched words | built |
 | `ai_engine/trust_profiling/profiler.py` | Scoring rules, abstain state, reasons | built |
 | `ai_engine/trust_profiling/ml_model.py` | TF-IDF + logistic regression, holdout report | built |
@@ -61,10 +61,38 @@ escalates when it must.
 | `ai_engine/response_engine/static_baseline.py` | One-style baseline for comparison | built |
 | `ai_engine/response_engine/llm_client.py` | Optional Ollama, rejects unsafe text | built (off by default) |
 | `ai_engine/scenarios/` | Schema, builder, validator | built |
-| `ai_engine/evaluation/evaluate.py` | Static vs adaptive report | built |
+| `ai_engine/evaluation/evaluate.py` | Static vs adaptive report on the development set | built |
+| `ai_engine/evaluation/evaluate_heldout.py` | Report on the separate held-out safety set | built |
 | `backend/` | FastAPI, SQLite, auth, consent, insights | built |
-| `frontend/` | React pages, chat, dashboard, evaluation | built |
-| `tests/` | 46 pytest tests plus the plain-assert safety script | built |
+| `frontend/` | React pages (landing, auth, chat, history, profile, dashboard, evaluation, privacy, about), shared Layout, ProfilePanel, Icons and one design system in `styles.css` | built |
+| `tests/` | 103 pytest tests plus the plain-assert safety script | built |
+
+### 3a. How the safety matcher works
+
+No machine learning is involved. The steps are:
+
+1. **Normalise.** Lower-case, unify curly quotes, collapse spaces.
+2. **Match concepts.** Each warning sign is a small group of regular
+expression patterns, not one exact phrase. So "pain in the middle of my chest"
+and "my chest feels tight" reach the same concept.
+3. **Read the clause.** For each match, find the clause it sits in (breaks at
+`. ; : ! ? ,` and words like *but*, *and*, *however*). Look at the 8 words
+before the match for a negation cue: *no*, *not*, *never*, *without*, *denies*.
+4. **Doubt wins over a cue.** If the clause has a doubt cue (*not sure*,
+*might*, *maybe*, *I think*), the match counts as present. "Not sure whether
+this is chest pain" is doubt, not a denial.
+5. **Structural rules.** A chest or heart word plus a sensation word close by
+(e.g. "heavy feeling in my chest") is urgent even when no phrase list entry
+matches. Arm or jaw pain plus sweating or feeling sick is urgent too.
+6. **Order of answers.** Live urgent sign -> urgent. Chest sign plus
+a companion sign -> urgent. Fever plus stiff neck -> urgent. A denied urgent
+sign -> "see a doctor soon" plus a clarification. A "soon" sign -> "soon".
+Vague body words with no body part -> "soon" plus a question. Nothing found ->
+routine.
+
+A denial is never proof of safety, and a vague message is never answered as
+"routine". Both cost a little over-triage. That trade-off is measured in
+`data/evaluation/heldout_results.json`.
 
 ## 4. Data model (as built)
 
@@ -117,6 +145,30 @@ Decision:
 Every result carries `reasons`, `method` and `disclaimer`, and the UI shows all
 three. Unknown numbers are not guessed: a missing value simply adds no points.
 
+## 5a. Frontend structure (as built)
+
+The React app is served by FastAPI from `frontend/dist` (built with Vite).
+All pages share `components/Layout.jsx` (top bar, mobile menu, footer) and the
+tokens/component styles in `styles.css`. `components/Icons.jsx` holds inline
+SVG icons, so no icon library is needed.
+
+| Page | Path | Data source |
+|------|------|-------------|
+| Landing | `/` | static content and links |
+| Auth | `/signin`, `/register` | `POST /api/auth/register`, `POST /api/auth/login` |
+| Chat | `/chat`, `/chat/:id` | `GET/POST /api/chat`, `GET /api/conversations`, `GET /api/consent` |
+| History | `/history` | `GET /api/conversations`, `DELETE /api/conversations/:id` |
+| Trust profile | `/profile` | `GET /api/insights`, `GET /api/conversations`, latest detail, `GET /api/consent` |
+| Dashboard | `/dashboard` | `GET /api/insights`, `GET /api/conversations` |
+| Evaluation | `/evaluation` | `GET /api/evaluation` (safety, model, heldout) |
+| Privacy | `/privacy` | `GET/PUT /api/consent`, `GET/DELETE /api/conversations`, `DELETE /api/auth/account` |
+| About | `/about` | static content |
+
+Safety presentation: the chat page shows a prominent safety banner above the
+message list (`role="alert"` for urgent) and a distinct safety line at the top
+of each reply. A user can tell a safety instruction from ordinary information at
+a glance. See `docs/ui.md`.
+
 ## 6. Stack decisions
 
 - **React + Vite** for the UI, plain CSS, no UI framework: fewer moving parts.
@@ -134,10 +186,15 @@ three. Unknown numbers are not guessed: a missing value simply adds no points.
    regression data, not an independent test set.
 2. The safety list was extended after the first evaluation missed 3 of 23 urgent
    cases. The 100% is therefore on tuned data.
-3. Negation is not handled: "no chest pain" can still raise an urgent warning.
-4. The profiler labels were written by the same author as the rules, so
+3. Negation is handled per clause, but a very long sentence can still put a
+   negation in the wrong place. A denied warning sign returns "see a doctor
+   soon" with a clarification, so denials never give a silent all-clear.
+4. The held-out safety set found 8 wording gaps on its first run. Those gaps
+   were fixed, so the second run (93.3% urgent recall) is no longer fully
+   unseen. The first run scored 46.7%.
+5. The profiler labels were written by the same author as the rules, so
    agreement is high by construction.
-5. The model's holdout split shares sentence templates with training, so 96.7%
+6. The model's holdout split shares sentence templates with training, so 96.7%
    is optimistic.
-6. No user study was run. Nothing here measures trust, anxiety, or clinical
+7. No user study was run. Nothing here measures trust, anxiety, or clinical
    usefulness.
