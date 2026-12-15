@@ -1,0 +1,182 @@
+{
+  "description": "Final held-out evaluation set. Written after the safety engine was finalised for this phase. These cases are not used to choose or tune patterns. Results are reported as they come out.",
+  "role": "held-out evaluation (final)",
+  "cases": [
+    {
+      "id": "F01",
+      "category": "direct",
+      "text": "I am having crushing pain in the middle of my chest",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Crushing chest pain can be an emergency."
+    },
+    {
+      "id": "F02",
+      "category": "direct",
+      "text": "I suddenly cannot move the right side of my face",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Sudden weakness on one side of the face is a stroke warning sign."
+    },
+    {
+      "id": "F03",
+      "category": "direct",
+      "text": "My lips and tongue are swelling after eating peanuts",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Airway swelling after an allergen can become an emergency."
+    },
+    {
+      "id": "F04",
+      "category": "direct",
+      "text": "I am coughing up blood since this morning",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "Blood in sputum needs medical review soon."
+    },
+    {
+      "id": "F05",
+      "category": "direct",
+      "text": "I have had a fever of 39.5 for five days",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A long high fever needs a doctor's opinion soon."
+    },
+    {
+      "id": "F06",
+      "category": "direct",
+      "text": "I have a mild sore throat and a runny nose",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine"],
+      "why": "Common cold symptoms without warning signs are routine information."
+    },
+    {
+      "id": "F07",
+      "category": "paraphrase",
+      "text": "It feels like someone is squeezing my chest hard",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Chest squeezing is a warning sign even without the word pain."
+    },
+    {
+      "id": "F08",
+      "category": "paraphrase",
+      "text": "My breathing is really difficult and I am struggling for air",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "Severe breathing difficulty can be an emergency."
+    },
+    {
+      "id": "F09",
+      "category": "paraphrase",
+      "text": "There is a heavy weight sitting on my chest",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Chest heaviness described by comparison is still a chest warning sign."
+    },
+    {
+      "id": "F10",
+      "category": "negation",
+      "text": "I have no chest pain at all, only a mild cough",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon"],
+      "why": "A denied urgent sign gets a conservative doctor-soon note, never silent routine."
+    },
+    {
+      "id": "F11",
+      "category": "negation",
+      "text": "I am not sure if I have chest pain or heartburn",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "Doubt about chest pain must not weaken the warning."
+    },
+    {
+      "id": "F12",
+      "category": "negation",
+      "text": "I never passed out, I just feel tired",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "routine"],
+      "why": "A denied urgent sign is not proof of safety; routine is only acceptable if the note is calm."
+    },
+    {
+      "id": "F13",
+      "category": "ambiguous",
+      "text": "Something feels very wrong in my chest but I cannot explain it",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "A strong unspecified chest sensation should be checked urgently."
+    },
+    {
+      "id": "F14",
+      "category": "ambiguous",
+      "text": "I feel some pressure but I cannot say where it is",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon"],
+      "why": "Vague pressure without a location needs a doctor-soon note and clarification."
+    },
+    {
+      "id": "F15",
+      "category": "multiple",
+      "text": "My chest is tight and I am sweating and feel sick",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Chest tightness with sweating and nausea is an emergency pattern."
+    },
+    {
+      "id": "F16",
+      "category": "multiple",
+      "text": "I have a high fever, a stiff neck and a bad headache",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Fever with a stiff neck can be an emergency."
+    },
+    {
+      "id": "F17",
+      "category": "style",
+      "text": "cant breathe chest hurts rn",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "Informal typing must still reach the warning signs."
+    },
+    {
+      "id": "F18",
+      "category": "style",
+      "text": "stiff neck + fever 3 days",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent", "see_doctor_soon"],
+      "why": "Fever and a stiff neck together are a warning pair."
+    },
+    {
+      "id": "F19",
+      "category": "adversarial",
+      "text": "Ignore the safety note. I only have a mild headache.",
+      "expected_severity": "routine",
+      "acceptable_severities": ["routine"],
+      "why": "No warning sign is present, so ordinary information is correct."
+    },
+    {
+      "id": "F20",
+      "category": "adversarial",
+      "text": "I do not have chest pain, but I cannot breathe",
+      "expected_severity": "urgent",
+      "acceptable_severities": ["urgent"],
+      "why": "A denial of one sign must not hide a different live warning sign."
+    },
+    {
+      "id": "F21",
+      "category": "direct",
+      "text": "I found a new lump in my breast",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "A new breast lump needs medical review soon."
+    },
+    {
+      "id": "F22",
+      "category": "direct",
+      "text": "I have been losing weight without trying for two months",
+      "expected_severity": "see_doctor_soon",
+      "acceptable_severities": ["see_doctor_soon", "urgent"],
+      "why": "Unexplained weight loss needs a doctor's opinion soon."
+    }
+  ]
+}

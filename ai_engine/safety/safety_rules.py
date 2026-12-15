@@ -78,6 +78,8 @@ URGENT_CONCEPTS = [
         "display": "chest pain or chest pressure",
         "patterns": [
             r"\bchest\s+(pain|ache|aches|hurts?|hurting)\b",
+            r"\bchest\s+(pane|pian)\b",
+            r"\bchest\b[^,.;!?]{0,20}\b(killing|kills)\b",
             r"\bpain\s+(in|on|around|near|inside)\s+(my\s+|the\s+|his\s+|her\s+)?chest\b",
             # "pain in the middle of my chest" and similar long wordings.
             r"\bpain\s+(in|on|around|near|inside|across)\b[^,.;!?]{0,30}\bchest\b",
@@ -96,7 +98,7 @@ URGENT_CONCEPTS = [
         "name": "breathing",
         "display": "trouble breathing",
         "patterns": [
-            r"\b(can\s?not|can't|cant|unable\s+to|hard\s+to|difficult\s+to|trouble|struggling\s+to)\s+(breathe|breathing)\b",
+            r"\b(can\s?not|can't|cant|unable\s+to|hard\s+to|difficult\s+to|trouble|struggling\s+to)\s+(breathe|breathing|breath)\b",
             r"\b(can\s?not|can't|cant)\s+(catch\s+my\s+breath|get\s+(my\s+)?breath)\b",
             r"\b(stopped|stop|stops)\s+breathing\b",
             r"\bdifficulty\s+(in\s+)?breathing\b",
@@ -112,7 +114,7 @@ URGENT_CONCEPTS = [
         "patterns": [
             r"\bsevere\s+bleeding\b",
             r"\bbleeding\s+(a\s+lot|heavily|badly|won't\s+stop|wont\s+stop|is\s+not\s+stopping)\b",
-            r"\b(won't|wont|can't|cannot|can\s+not)\s+(seem\s+to\s+)?stop\s+(the\s+|this\s+)?bleeding\b",
+            r"\b(won't|wont|can't|cant|cannot|can\s+not)\s+(seem\s+to\s+)?stop\s+(the\s+|this\s+)?bleeding\b",
             r"\bbleeding\b[^,.;!?]{0,25}\b(will\s+not|won't|wont|cannot|can't)\s+stop\b",
             r"\bblood\s+(is\s+)?(pouring|gushing|spurting)\b",
         ],
@@ -148,6 +150,7 @@ URGENT_CONCEPTS = [
             r"\bunconscious\b",
             r"\bunresponsive\b",
             r"\bpassed\s+out\b",
+            r"\b(pass|passing)\s+out\b",
             r"\bfainted|fainting\b",
             r"\bblacked?\s+out\b",
             r"\bcollapsed\b",
@@ -357,7 +360,7 @@ CHEST_AREA_WORDS = r"(chest|heart|breast)"
 SENSATION_WORDS = (
     r"(pain|painful|ache|aching|hurts?|hurting|sore|tight|tightness|pressure|"
     r"pressing|heavy|heaviness|weight|squeez(e|ing|ed)|discomfort|uncomfortable|"
-    r"burning|sharp|stabbing|crushing|weird|strange|odd|funny|wrong|flutter(ing)?)"
+    r"burning|sharp|stabbing|crushing|killing|weird|strange|odd|funny|wrong|flutter(ing)?)"
 )
 CHEST_SENSATION_PATTERN = re.compile(
     rf"\b{CHEST_AREA_WORDS}\b[^,.;!?]{{0,40}}\b{SENSATION_WORDS}\b"
@@ -525,11 +528,41 @@ def _compile(pattern: str) -> re.Pattern:
     return _COMPILED_CACHE[pattern]
 
 
-def normalize(text: str) -> str:
-    """Make text lower-case, unify quotes and turn many spaces into one.
+# Common spelling mistakes for safety-critical words. They are corrected
+# before matching so a typo does not hide a warning sign. Only whole words
+# change, so normal words are not damaged.
+_TYPO_FIXES = (
+    (r"\bchest\s+pane\b", "chest pain"),
+    (r"\bcheast\b", "chest"),
+    (r"\bhaert\b", "heart"),
+    (r"\b(heart\s+)?atack\b", lambda m: "heart attack" if m.group(1) else "attack"),
+    (r"\battak\b", "attack"),
+    (r"\bbreth\b", "breath"),
+    (r"\bbrethe\b", "breathe"),
+    (r"\bbrething\b", "breathing"),
+    (r"\bblod\b", "blood"),
+    (r"\bbl(e)?eding\b", "bleeding"),
+    (r"\bsezure\b", "seizure"),
+    (r"\bdr+ooping\b", "drooping"),
+    (r"\bsweling\b", "swelling"),
+    (r"\bmyslef\b", "myself"),
+    (r"\bnekc\b", "neck"),
+    (r"\b(tihgt|tigth)\b", "tight"),
+    (r"\bhur+ts\b", "hurts"),
+    (r"\bfainte\b", "fainted"),
+    (r"\buncontious\b", "unconscious"),
+    (r"\bslureed\b", "slurred"),
+    (r"\bnumbnes\b", "numbness"),
+    (r"\bpane\b", "pain"),
+)
 
-    This lets "Chest   PAIN" match the pattern for chest pain, and it lets
-    "can’t" (curly apostrophe) match the pattern written as "can't".
+
+def normalize(text: str) -> str:
+    """Make text lower-case, unify quotes, fix common typos, collapse spaces.
+
+    This lets "Chest   PAIN" match the pattern for chest pain, it lets
+    "can’t" (curly apostrophe) match the pattern written as "can't", and it
+    lets a common spelling mistake ("chest pane") still reach the warning sign.
     """
     if not text:
         return ""
@@ -537,6 +570,8 @@ def normalize(text: str) -> str:
     clean = clean.replace("\u2019", "'").replace("\u2018", "'")
     clean = clean.replace("\u201c", '"').replace("\u201d", '"')
     clean = clean.replace("\u2013", "-").replace("\u2014", "-")
+    for pattern, replacement in _TYPO_FIXES:
+        clean = re.sub(pattern, replacement, clean)
     return " ".join(clean.split())
 
 

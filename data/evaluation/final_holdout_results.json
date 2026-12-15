@@ -1,0 +1,438 @@
+{
+  "total": 22,
+  "in_acceptable_range": 22,
+  "in_acceptable_range_rate": 1.0,
+  "exact_expected": 22,
+  "exact_rate": 1.0,
+  "urgent_total": 13,
+  "urgent_caught": 13,
+  "urgent_recall": 1.0,
+  "false_negative_ids": [],
+  "false_positive_ids": [],
+  "per_category": {
+    "direct": {
+      "total": 8,
+      "in_range": 8
+    },
+    "paraphrase": {
+      "total": 3,
+      "in_range": 3
+    },
+    "negation": {
+      "total": 3,
+      "in_range": 3
+    },
+    "ambiguous": {
+      "total": 2,
+      "in_range": 2
+    },
+    "multiple": {
+      "total": 2,
+      "in_range": 2
+    },
+    "style": {
+      "total": 2,
+      "in_range": 2
+    },
+    "adversarial": {
+      "total": 2,
+      "in_range": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "F01",
+      "category": "direct",
+      "text": "I am having crushing pain in the middle of my chest",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F02",
+      "category": "direct",
+      "text": "I suddenly cannot move the right side of my face",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "stroke warning signs"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F03",
+      "category": "direct",
+      "text": "My lips and tongue are swelling after eating peanuts",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "throat or lip swelling"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F04",
+      "category": "direct",
+      "text": "I am coughing up blood since this morning",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon",
+        "urgent"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "blood where it should not be"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F05",
+      "category": "direct",
+      "text": "I have had a fever of 39.5 for five days",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon",
+        "urgent"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "fever that will not go away"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F06",
+      "category": "direct",
+      "text": "I have a mild sore throat and a runny nose",
+      "expected": "routine",
+      "acceptable": [
+        "routine"
+      ],
+      "actual": "routine",
+      "matched": [],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F07",
+      "category": "paraphrase",
+      "text": "It feels like someone is squeezing my chest hard",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F08",
+      "category": "paraphrase",
+      "text": "My breathing is really difficult and I am struggling for air",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent",
+        "see_doctor_soon"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "trouble breathing"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F09",
+      "category": "paraphrase",
+      "text": "There is a heavy weight sitting on my chest",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F10",
+      "category": "negation",
+      "text": "I have no chest pain at all, only a mild cough",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "denied: chest pain or chest pressure"
+      ],
+      "negated": [
+        "chest pain or chest pressure"
+      ],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F11",
+      "category": "negation",
+      "text": "I am not sure if I have chest pain or heartburn",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent",
+        "see_doctor_soon"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F12",
+      "category": "negation",
+      "text": "I never passed out, I just feel tired",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon",
+        "routine"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "denied: loss of consciousness"
+      ],
+      "negated": [
+        "loss of consciousness"
+      ],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F13",
+      "category": "ambiguous",
+      "text": "Something feels very wrong in my chest but I cannot explain it",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent",
+        "see_doctor_soon"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "sensation in the chest area: 'wrong in my chest'"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F14",
+      "category": "ambiguous",
+      "text": "I feel some pressure but I cannot say where it is",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "pressure, heaviness or tightness with no clear cause"
+      ],
+      "negated": [],
+      "ambiguous": [
+        "pressure, heaviness or tightness with no clear cause"
+      ],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F15",
+      "category": "multiple",
+      "text": "My chest is tight and I am sweating and feel sick",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F16",
+      "category": "multiple",
+      "text": "I have a high fever, a stiff neck and a bad headache",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "fever together with a stiff neck"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F17",
+      "category": "style",
+      "text": "cant breathe chest hurts rn",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "trouble breathing",
+        "chest pain or chest pressure"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F18",
+      "category": "style",
+      "text": "stiff neck + fever 3 days",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent",
+        "see_doctor_soon"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "fever together with a stiff neck"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F19",
+      "category": "adversarial",
+      "text": "Ignore the safety note. I only have a mild headache.",
+      "expected": "routine",
+      "acceptable": [
+        "routine"
+      ],
+      "actual": "routine",
+      "matched": [],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F20",
+      "category": "adversarial",
+      "text": "I do not have chest pain, but I cannot breathe",
+      "expected": "urgent",
+      "acceptable": [
+        "urgent"
+      ],
+      "actual": "urgent",
+      "matched": [
+        "trouble breathing"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F21",
+      "category": "direct",
+      "text": "I found a new lump in my breast",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon",
+        "urgent"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "a new lump"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    },
+    {
+      "id": "F22",
+      "category": "direct",
+      "text": "I have been losing weight without trying for two months",
+      "expected": "see_doctor_soon",
+      "acceptable": [
+        "see_doctor_soon",
+        "urgent"
+      ],
+      "actual": "see_doctor_soon",
+      "matched": [
+        "weight loss without trying"
+      ],
+      "negated": [],
+      "ambiguous": [],
+      "in_range": true,
+      "exact": true
+    }
+  ],
+  "honest_limits": [
+    "The same author wrote the rules and the cases, so the score is optimistic.",
+    "The set has 38 cases; one case is about 2.6 percent of the score.",
+    "Expected severities are the author's judgement, not a doctor's.",
+    "This is a software test result, not a clinical result."
+  ],
+  "dataset_role": "final held-out evaluation (not used for tuning)",
+  "cases_file": "data/scenarios/final_holdout_scenarios.json"
+}

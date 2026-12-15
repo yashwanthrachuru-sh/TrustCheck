@@ -1,0 +1,46 @@
+{
+  "rows": 121,
+  "response_consistency_rate": 1.0,
+  "trust_profile_stability_rate": 1.0,
+  "explainability_rate": 1.0,
+  "safety_rule_behavior": {
+    "adaptive_severity_agreement": 1.0,
+    "static_severity_agreement": 1.0,
+    "safety_text_preservation_adaptive": 1.0,
+    "safety_text_preservation_static": 1.0
+  },
+  "style_adaptation": {
+    "adaptive_distinct_styles": 5,
+    "static_distinct_styles": 1,
+    "adaptive_style_names": [
+      "Asks for a little more detail",
+      "Calm, bounded, and clear about limits",
+      "Informative and evidence-aware",
+      "Safety override: style is paused",
+      "Transparent reasoning and stated limits"
+    ],
+    "static_style_names": [
+      "Fixed style"
+    ],
+    "profiles_with_known_style": [
+      "Asks for a little more detail",
+      "Calm, bounded, and clear about limits",
+      "Informative and evidence-aware",
+      "Transparent reasoning and stated limits"
+    ],
+    "replies_with_profile_style": 1.0
+  },
+  "uncertainty_communication_rate": 1.0,
+  "response_usefulness_proxy": {
+    "adaptive": 1.0,
+    "static": 1.0,
+    "what_it_checks": "reply contains fixed general information or an explicit next step"
+  },
+  "dataset_role": "development and regression (rules were tuned on this set)",
+  "not_measured": [
+    "User trust, anxiety, satisfaction or real-world usefulness (needs a consented user study).",
+    "Clinical accuracy or diagnostic safety (no clinician review, synthetic data only).",
+    "Long-term learning or adaptation across separate conversations."
+  ],
+  "dataset_file": "data/scenarios/scenarios_v1.csv"
+}
